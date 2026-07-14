@@ -1,0 +1,13 @@
+[Unit]
+Description=Run llama-server and then start-carriertech-stack.sh
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/server/Desktop/Agent
+ExecStart=/usr/bin/python3 /home/server/Desktop/Agent/run_llama_and_stack.py
+Restart=on-failure
+User=server
+
+[Install]
+WantedBy=multi-user.target

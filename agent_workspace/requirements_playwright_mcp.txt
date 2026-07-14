@@ -1,0 +1,4 @@
+# Playwright MCP Server Dependencies
+# Install with: pip install -r requirements_playwright_mcp.txt
+
+playwright>=1.40.0
