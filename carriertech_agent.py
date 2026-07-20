@@ -451,6 +451,25 @@ INLINE_TOOL_RETRY_PROMPT = (
     "calling a tool."
 )
 
+EXECPY_NETWORK_BLOCK_PROMPT = (
+    "Your execute_python code keeps failing with network/DNS/SSL errors. Do NOT fetch URLs or scrape "
+    "the web with execute_python — its network access is unreliable. execute_python has been disabled "
+    "for the rest of this request. Use brave_web_search to find pages and the fetch tools "
+    "(fetch_readable etc.) to read them instead."
+)
+# Signatures of hand-rolled networking failing inside execute_python. These come
+# back as ordinary (non-error) tool results, so the unproductive-streak guard
+# never sees them; match them explicitly.
+EXECPY_NETWORK_ERROR_RE = re.compile(
+    r"(urlopen error|Name or service not known|Temporary failure in name resolution|"
+    r"No address associated with hostname|CERTIFICATE_VERIFY_FAILED|SSLError|"
+    r"ConnectionError|Connection refused|Network is unreachable|"
+    r"Failed to establish a new connection|getaddrinfo failed|"
+    r"externally-managed-environment)"
+)
+# How many network-failing execute_python results before the tool is cut off.
+_EXECPY_NETWORK_ERROR_THRESHOLD = 2
+
 
 _XML_TOOL_CALL_RE = re.compile(
     r"<tool_call>\s*<function=([A-Za-z0-9_\-]+)\s*>(.*?)</function>\s*</tool_call>",
@@ -497,6 +516,95 @@ _TOOL_CALL_DECAY_REMINDER = (
     "Emit tool calls using the XML format: <tool_call>\n<function=NAME>\n<parameter=KEY>VALUE</parameter>\n</function>\n</tool_call>\n"
     "Do not answer questions about calendar, files, or external data without calling the relevant tool first."
 )
+
+
+# ── Dynamic tool selection ───────────────────────────────────────────────────
+# When the tool registry is large (100+ tools), local models lose track of
+# domain-specific tools buried among dozens of Drive/Docs/Sheets tools. These
+# groups map conversation keywords to the tools that should be exposed. Core
+# tools (python, search, fetch, rag) are ALWAYS included. Only groups whose
+# keywords appear in the conversation are added, so a Gmail request gets 6
+# Gmail tools + core instead of 136 tools where Gmail is invisible.
+TOOL_CORE_ALWAYS: set[str] = {
+    "execute_python", "render_pptx_slides",
+    "brave_web_search", "brave_local_search",
+    "fetch_readable", "fetch_txt", "fetch_markdown", "fetch_html",
+    "fetch_json", "fetch_youtube_transcript",
+    "rag_query",
+}
+
+# (label, keywords, tool_names) — label is injected into the system prompt so
+# the model KNOWS it has these tools (the root-cause fix for "no Gmail tool").
+_TOOL_DOMAIN_GROUPS: list[tuple[str, set[str], set[str]]] = [
+    (
+        "Gmail (search_gmail, list_gmail_messages, read_gmail_message, create_gmail_draft, list_gmail_drafts)",
+        {"gmail", "email", "e-mail", "inbox", "mail", "draft email", "sent mail", "reply to", "message from"},
+        {"search_gmail", "list_gmail_messages", "read_gmail_message",
+         "create_gmail_draft", "list_gmail_drafts", "delete_gmail_draft"},
+    ),
+    (
+        "Calendar (getCalendarEvents, createCalendarEvent, search_calendar, list_calendar_events)",
+        {"calendar", "event", "meeting", "appointment", "schedule", "reminder",
+         "what's on", "what do i have", "what's next"},
+        {"listCalendars", "getCalendarEvents", "getCalendarEvent",
+         "createCalendarEvent", "updateCalendarEvent", "deleteCalendarEvent",
+         "create_calendar_event", "list_calendar_events", "search_calendar"},
+    ),
+    (
+        "Google Docs (getGoogleDocContent, updateGoogleDoc, createGoogleDoc, findAndReplaceInDoc)",
+        {"document", "google doc", "googledoc", "docs.google", "find and replace",
+         "write a doc", "create a doc", "edit the doc", "read the doc"},
+        {"createGoogleDoc", "createDocFromHTML", "updateGoogleDoc", "insertText",
+         "deleteRange", "readGoogleDoc", "readGoogleDocPaginated", "listDocumentTabs",
+         "applyTextStyle", "applyParagraphStyle", "formatGoogleDocText",
+         "formatGoogleDocParagraph", "createParagraphBullets", "findAndReplaceInDoc",
+         "listComments", "getComment", "addComment", "replyToComment", "deleteComment",
+         "getGoogleDocContent", "getGoogleDocContentPaginated", "getGoogleDocImage",
+         "insertTable", "editTableCell", "insertImageFromUrl", "insertLocalImage",
+         "listGoogleDocs", "getDocumentInfo", "addDocumentTab", "renameDocumentTab",
+         "insertSmartChip", "readSmartChips", "createFootnote"},
+    ),
+    (
+        "Google Sheets (getGoogleSheetContent, updateGoogleSheet, createGoogleSheet)",
+        {"spreadsheet", "google sheet", "googlesheet", "excel", "worksheet",
+         "a sheet", "the sheet", "in a sheet", "format cells", "data validation", "merge cells"},
+        {"createGoogleSheet", "updateGoogleSheet", "getGoogleSheetContent",
+         "formatGoogleSheetCells", "formatGoogleSheetText", "formatGoogleSheetNumbers",
+         "setGoogleSheetBorders", "mergeGoogleSheetCells", "addGoogleSheetConditionalFormat",
+         "getSpreadsheetInfo", "appendSpreadsheetRows", "addSpreadsheetSheet", "addSheet",
+         "listSheets", "renameSheet", "deleteSheet", "addDataValidation", "protectRange",
+         "addNamedRange", "listGoogleSheets", "setColumnWidth", "setRowHeight",
+         "autoResizeColumns", "autoResizeRows", "hideSheetDimension", "showSheetDimension"},
+    ),
+    (
+        "Google Slides (createGoogleSlides, getGoogleSlidesContent, updateGoogleSlides)",
+        {"slides", "presentation", "powerpoint", "deck", "pptx", "slide deck"},
+        {"createGoogleSlides", "updateGoogleSlides", "getGoogleSlidesContent",
+         "formatGoogleSlidesText", "formatGoogleSlidesParagraph", "styleGoogleSlidesShape",
+         "setGoogleSlidesBackground", "createGoogleSlidesTextBox", "createGoogleSlidesShape",
+         "getGoogleSlidesSpeakerNotes", "updateGoogleSlidesSpeakerNotes", "deleteGoogleSlide",
+         "duplicateSlide", "reorderSlides", "replaceAllTextInSlides", "exportSlideThumbnail",
+         "insertSlidesImageFromUrl", "getSlideElementInfo", "moveSlideElement",
+         "deleteSlideElement", "insertSlidesLocalImage"},
+    ),
+    (
+        "Drive files (search, uploadFile, downloadFile, listFolder, shareFile)",
+        {"google drive", "drive", "upload", "download", "folder", "pdf",
+         "share file", "shared drive", "rename", "move file", "copy file",
+         "text file", "convert pdf"},
+        {"search", "createTextFile", "updateTextFile", "readTextFile", "createFolder",
+         "listFolder", "listSharedDrives", "deleteItem", "renameItem", "moveItem",
+         "copyFile", "uploadFile", "downloadFile", "convertPdfToGoogleDoc",
+         "bulkConvertFolderPdfs", "uploadPdfWithSplit", "getRevisions", "restoreRevision",
+         "createShortcut", "lockFile", "unlockFile", "listPermissions", "addPermission",
+         "updatePermission", "removePermission", "shareFile", "manage_accounts",
+         "authGetStatus", "authListScopes", "authTestFileAccess"},
+    ),
+]
+
+# Minimal Drive tools included even when no domain keywords match, so the model
+# can always search/list files if the user asks vaguely about "my files".
+_TOOL_FALLBACK_BASIC: set[str] = {"search", "listFolder", "listGoogleDocs", "listGoogleSheets"}
 
 
 def _count_consecutive_no_tool_assistant(turns: list[dict[str, Any]]) -> int:
@@ -776,6 +884,52 @@ class CarrierTechAgent:
             except Exception as exc:
                 log.warning("Skipping MCP %s: %s", url, exc)
 
+    def _select_relevant_tools(self, messages: list[dict[str, Any]]) -> tuple[list[str] | None, str]:
+        """Pick only the tools whose domain keywords appear in the conversation.
+
+        Returns (allowed_tool_names_or_None, system_prompt_summary).
+        - allowed=None means "send all tools" (selection disabled or tool set small).
+        - summary is injected into the system prompt so the model KNOWS which
+          tools it has this turn (fixes the "no Gmail tool" hallucination).
+        """
+        if not agent_dashboard.get("dynamic_tool_selection"):
+            return None, ""
+        if len(self.tools) <= 20:
+            return None, ""
+
+        user_text = " ".join(
+            str(m.get("content") or "")
+            for m in messages
+            if m.get("role") == "user"
+        ).lower()
+
+        allowed: set[str] = {t for t in TOOL_CORE_ALWAYS if t in self.tool_router}
+        matched_labels: list[str] = []
+
+        for label, keywords, tool_names in _TOOL_DOMAIN_GROUPS:
+            if any(kw in user_text for kw in keywords):
+                group_tools = {t for t in tool_names if t in self.tool_router}
+                if group_tools:
+                    allowed.update(group_tools)
+                    matched_labels.append(label)
+
+        if not matched_labels:
+            allowed.update({t for t in _TOOL_FALLBACK_BASIC if t in self.tool_router})
+
+        summary = ""
+        if matched_labels:
+            summary = (
+                "AVAILABLE TOOLS THIS REQUEST: " + "; ".join(matched_labels)
+                + ". Python (execute_python), web search (brave_web_search) and fetch "
+                "tools are always available. Use these tools directly — do NOT say "
+                "you lack access to something listed here."
+            )
+
+        log.info("Dynamic tool selection: %d/%d tools, matched: %s",
+                 len(allowed), len(self.tools),
+                 ", ".join(matched_labels) if matched_labels else "(core only)")
+        return sorted(allowed), summary
+
     def list_models(self) -> dict[str, Any]:
         response, _headers = http_json(self.models_url, method="GET", payload=None, timeout=30)
         return response
@@ -935,6 +1089,13 @@ class CarrierTechAgent:
                 filtered = [t for t in tools if t["function"]["name"] in allowed_set]
                 if filtered:
                     tools = filtered
+            blocked = incoming.get("_blocked_tools")
+            if blocked:
+                blocked_set = set(blocked)
+                filtered = [t for t in tools if t["function"]["name"] not in blocked_set]
+                # Fail open: never leave the model with zero tools mid-request.
+                if filtered:
+                    tools = filtered
             payload["tools"] = tools
             payload["tool_choice"] = "required" if force_tools else "auto"
         return payload
@@ -1024,6 +1185,12 @@ class CarrierTechAgent:
                 except Exception as exc:
                     log.exception("Orchestrator run failed; falling back to direct loop: %s", exc)
 
+        # Dynamic tool selection: send only relevant tools instead of all 136.
+        # Applied to the direct path only — orchestrator steps filter their own.
+        _selected_tools, _tool_summary = self._select_relevant_tools(messages)
+        if _selected_tools is not None and "_allowed_tools" not in incoming:
+            incoming["_allowed_tools"] = _selected_tools
+
         # Three-phase attempt:
         #   phase 0: normal, tools enabled
         #   phase 1: tools enabled + corrective system prompt about valid JSON
@@ -1050,6 +1217,10 @@ class CarrierTechAgent:
                 turns,
                 f"CURRENT DATE: {_today_str}. Use this date for any calendar or scheduling queries.",
             )
+            # Inject the dynamic tool summary so the model KNOWS which tools it has
+            # this turn (prevents the "I don't have a Gmail tool" hallucination).
+            if _tool_summary:
+                self._merge_system_instruction(turns, _tool_summary)
             # Force tool calls on turn 1 for factual queries — never allow text-only answers
             force_tools_next_turn = False
             if not disable_tools and self.tools:
@@ -1071,6 +1242,11 @@ class CarrierTechAgent:
             # Early-abort streak: consecutive iterations whose tool calls ALL failed.
             _unproductive_streak = 0
             _tool_call_counts: dict[str, int] = {}
+            # execute_python results showing hand-rolled networking failures
+            # (DNS/SSL/pip). After a couple, the tool is removed for this request
+            # so the model falls back to brave_web_search/fetch instead of
+            # burning the budget rewriting scrapers.
+            _execpy_net_errors = 0
             max_iterations = int(
                 incoming.get("_max_iterations")
                 or agent_dashboard.get("max_tool_iterations")
@@ -1414,6 +1590,24 @@ class CarrierTechAgent:
                                 result=result if isinstance(result, str) else str(result),
                             )
                             tool_log.append({"tool": tool_name, "arguments": arguments, "result": result if isinstance(result, str) else str(result)})
+
+                            if (
+                                tool_name == "execute_python"
+                                and isinstance(result, str)
+                                and EXECPY_NETWORK_ERROR_RE.search(result)
+                            ):
+                                _execpy_net_errors += 1
+                                if _execpy_net_errors >= _EXECPY_NETWORK_ERROR_THRESHOLD:
+                                    blocked = set(incoming.get("_blocked_tools") or ())
+                                    if "execute_python" not in blocked:
+                                        log.warning(
+                                            "Blocking execute_python for the rest of this request "
+                                            "after %d network-failing calls",
+                                            _execpy_net_errors,
+                                        )
+                                        blocked.add("execute_python")
+                                        incoming["_blocked_tools"] = sorted(blocked)
+                                        self._merge_system_instruction(turns, EXECPY_NETWORK_BLOCK_PROMPT)
 
                         # Cap tool result size before injecting into history.
                         # 1.8MB base64 blobs from file-sharing MCPs etc. will blow context otherwise.

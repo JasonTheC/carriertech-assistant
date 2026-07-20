@@ -111,6 +111,12 @@ _SETTING_SPECS: dict[str, dict[str, Any]] = {
         "type": int, "min": 256, "max": 65536,
         "label": "Default max output tokens",
     },
+    "dynamic_tool_selection": {
+        "default": os.environ.get("CARRIERTECH_DYNAMIC_TOOL_SELECTION", "on").strip().lower()
+        not in {"0", "off", "false", "no"},
+        "type": bool,
+        "label": "Dynamic tool selection — only send tools relevant to the request (not all 136)",
+    },
 }
 
 RUNTIME: dict[str, Any] = {k: spec["default"] for k, spec in _SETTING_SPECS.items()}
