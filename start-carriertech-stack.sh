@@ -12,8 +12,13 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
     set +a
 fi
 
-LLAMA_PORT="${LLAMA_PORT:-8080}"
+# vLLM has no /props endpoint; pin the context window so the agent does not
+# clamp output to the 256-token floor (matches start-vllm.sh --max-model-len).
+export CARRIERTECH_CONTEXT_TOKENS=64000
+
+LLAMA_PORT="${LLAMA_PORT:-8000}" # vLLM on 8000 (was llama.cpp on 8080)
 BRAVE_PORT="${BRAVE_PORT:-8899}"
+DDG_SEARCH_PORT="${DDG_SEARCH_PORT:-8908}"
 FETCH_PORT="${FETCH_PORT:-8902}"
 DRIVE_PORT="${DRIVE_PORT:-8901}"
 DRIVE_BACKEND_PORT="${DRIVE_BACKEND_PORT:-8903}"
@@ -116,6 +121,20 @@ start_brave() {
     wait_for_http_endpoint "http://127.0.0.1:$BRAVE_PORT/mcp" "Brave MCP"
     register_mcp "http://127.0.0.1:$BRAVE_PORT/mcp"
     echo "Brave MCP: http://127.0.0.1:$BRAVE_PORT/mcp"
+}
+
+start_ddg_search() {
+    # Keyless DuckDuckGo web search (no API key / quota). /usr/bin/python has the
+    # ddgs library installed; it speaks native MCP JSON-RPC (see web_search_mcp.py).
+    /usr/bin/python "$ROOT_DIR/web_search_mcp.py" \
+        --host 0.0.0.0 \
+        --port "$DDG_SEARCH_PORT" \
+        >"$ROOT_DIR/.web-search-mcp.log" 2>&1 &
+    track_pid $!
+    wait_for_port "$DDG_SEARCH_PORT" "Web Search (DuckDuckGo) MCP"
+    wait_for_http_endpoint "http://127.0.0.1:$DDG_SEARCH_PORT/mcp" "Web Search (DuckDuckGo) MCP"
+    register_mcp "http://127.0.0.1:$DDG_SEARCH_PORT/mcp"
+    echo "Web Search (DuckDuckGo) MCP: http://127.0.0.1:$DDG_SEARCH_PORT/mcp (ddg_search tool)"
 }
 
 start_fetch() {
@@ -222,7 +241,7 @@ start_google_mcp() {
         return
     fi
 
-    /usr/bin/python "$ROOT_DIR/google_mcp.py" \
+    "$ROOT_DIR/.venv/bin/python" "$ROOT_DIR/google_mcp.py" \
         --host 0.0.0.0 \
         --port "$GOOGLE_MCP_PORT" \
         --credentials "$cred_path" \
@@ -298,6 +317,7 @@ start_telegram_bot() {
     fi
 
     "$ROOT_DIR/.venv/bin/python" "$ROOT_DIR/telegram_agent_bot.py" \
+        --telegram-token "$TELEGRAM_BOT_TOKEN" \
         --agent-base-url "http://127.0.0.1:$AGENT_PORT" \
         >"$ROOT_DIR/.telegram-agent-bot.log" 2>&1 &
     track_pid $!
@@ -305,7 +325,7 @@ start_telegram_bot() {
     echo "Telegram bot: writing logs to $ROOT_DIR/.telegram-agent-bot.log"
 }
 
-trap cleanup EXIT INT TERM
+trap cleanup INT TERM
 
 # Kill any orphaned processes from previous runs that are still squatting our
 # ports. Covers every managed port (incl. 8903/8907 which previously slipped
@@ -329,7 +349,7 @@ free_port() {
     [[ -n "$pids" ]] && { echo "Force-killing pid(s) $pids on port $port"; kill -9 $pids 2>/dev/null || true; }
 }
 
-for port in "$BRAVE_PORT" "$FETCH_PORT" "$DRIVE_PORT" "$DRIVE_BACKEND_PORT" "$PYTHON_EXEC_PORT" "$AGENT_PORT" "$GOOGLE_MCP_PORT" "$RAG_PORT"; do
+for port in "$BRAVE_PORT" "$DDG_SEARCH_PORT" "$FETCH_PORT" "$DRIVE_PORT" "$DRIVE_BACKEND_PORT" "$PYTHON_EXEC_PORT" "$AGENT_PORT" "$GOOGLE_MCP_PORT" "$RAG_PORT"; do
     free_port "$port"
 done
 sleep 0.5
@@ -339,6 +359,7 @@ require_cmd curl
 
 start_fetch
 start_brave
+start_ddg_search
 start_drive
   start_python_exec
 start_google_mcp
@@ -358,7 +379,18 @@ start_telegram_bot
 
 echo "External llama-server target: http://127.0.0.1:$LLAMA_PORT"
 echo "Agent endpoint: http://127.0.0.1:$AGENT_PORT/v1/chat/completions"
+echo "Child PIDs: ${CHILD_PIDS[*]}"
+
+# When run from a tool, the shell exits immediately and kills tracked children.
+# Detect no-stdin or background execution and disown to let them live.
+if [[ -z "${TTY:-}" ]] || kill -0 $$ 2>/dev/null && ps -o tty= -p $$ 2>/dev/null | grep -q '^?'; then
+    echo "Background mode: child processes will survive after script exits"
+    disown -a 2>/dev/null || true
+    trap - INT TERM
+    exit 0
+fi
+
 echo "Press Ctrl+C to stop the stack"
 
-# Exit when any managed process stops; the EXIT trap will clean up the rest
+# Exit when any managed process stops; the cleanup trap will kill the rest
 wait -n "${CHILD_PIDS[@]}"

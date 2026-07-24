@@ -92,9 +92,9 @@ _SETTING_SPECS: dict[str, dict[str, Any]] = {
         "label": "Reasoning chars before the overthinking guard fires",
     },
     "temperature": {
-        "default": 0.7,
+        "default": 0.6,
         "type": float, "min": 0.0, "max": 2.0,
-        "label": "Sampling temperature",
+        "label": "Sampling temperature (lower = less fabrication; 0.6 = Qwen thinking-mode rec)",
     },
     "dry_multiplier": {
         "default": 0.0,

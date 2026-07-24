@@ -27,7 +27,7 @@ _raw_llama_timeout = int(os.environ.get("LLAMA_REQUEST_TIMEOUT_SECS", "3600"))
 # 0 means no timeout (None passed to urlopen); any positive value is seconds
 DEFAULT_TIMEOUT: int | None = _raw_llama_timeout if _raw_llama_timeout > 0 else None
 DEFAULT_MAX_TOKENS = int(os.environ.get("CARRIERTECH_DEFAULT_MAX_TOKENS", "16384"))
-MAX_TOOL_ITERATIONS = int(os.environ.get("CARRIERTECH_MAX_TOOL_ITERATIONS", "100"))
+MAX_TOOL_ITERATIONS = int(os.environ.get("CARRIERTECH_MAX_TOOL_ITERATIONS", "15"))
 # Early-abort guard for very long jobs. Now that the iteration ceiling is high,
 # a job that gets stuck (every tool call errors / duplicates / unknown) must bail
 # early instead of grinding all the way to the ceiling. An iteration counts as
@@ -41,8 +41,17 @@ TOOL_RESULT_MAX_CHARS = int(os.environ.get("CARRIERTECH_TOOL_RESULT_MAX_CHARS", 
 CONTEXT_TOKENS_OVERRIDE = int(os.environ.get("CARRIERTECH_CONTEXT_TOKENS", "0"))
 # Fraction of n_ctx (minus reserved output) at which compaction kicks in.
 COMPACTION_TRIGGER_RATIO = float(os.environ.get("CARRIERTECH_COMPACTION_RATIO", "0.6"))
+# Safety margin (chat-template overhead + estimator error) kept free when
+# clamping max_tokens to the context window, and the smallest output budget
+# the clamp will ever request.
+CONTEXT_CLAMP_MARGIN = int(os.environ.get("CARRIERTECH_CONTEXT_CLAMP_MARGIN", "512"))
+MIN_OUTPUT_TOKENS = 256
 # Rough chars-per-token used to estimate prompt size without a tokenizer.
 _CHARS_PER_TOKEN = 3.5
+# Subagent delegation (the native delegate_task tool): a nested agent run in a
+# FRESH context so large intermediate tool outputs never enter the caller's window.
+DELEGATE_MAX_ITERATIONS = int(os.environ.get("CARRIERTECH_DELEGATE_MAX_ITERATIONS", "10"))
+DELEGATE_MAX_TOKENS = int(os.environ.get("CARRIERTECH_DELEGATE_MAX_TOKENS", "4096"))
 TOOL_JSON_PARSE_ERROR = "Failed to parse tool call arguments as JSON"
 DEFAULT_DISABLE_THINKING_MODE = os.environ.get("CARRIERTECH_DISABLE_THINKING", "off").strip().lower()
 TRANSCRIPT_PATH = os.environ.get(
@@ -174,7 +183,47 @@ TOOL_DISCIPLINE_SYSTEM_PROMPT = (
     "rendered images. Only claim success once the images show no off-page text, no overlaps, and readable "
     "contrast. If you cannot render for some reason, say 'I could not visually verify this' — NEVER claim "
     "'0 issues' or 'verified' from numbers/coordinates alone."
+    "\n\n(17) CONTEXT HYGIENE — if a subtask will pull in large outputs (web research, reading "
+    "long files or logs, scanning many sources), delegate it with `delegate_task` instead of doing "
+    "it inline. The subagent works in its own fresh context and returns only the condensed result, "
+    "keeping this conversation's context window small."
 )
+DELEGATE_TASK_TOOL_NAME = "delegate_task"
+DELEGATE_SYSTEM_PROMPT = (
+    "You are a subagent handling one self-contained subtask in a fresh, empty context. "
+    "You cannot see the main conversation — everything you need is in the task below. "
+    "Use tools for facts, complete the task fully, then reply with ONLY the condensed final "
+    "result (facts, paths, IDs, key excerpts) — no preamble, no restating the task."
+)
+DELEGATE_TASK_TOOL = {
+    "type": "function",
+    "function": {
+        "name": DELEGATE_TASK_TOOL_NAME,
+        "description": (
+            "Run a self-contained, context-heavy subtask (research across sources, reading long "
+            "files/logs, multi-step lookups) in a subagent with a FRESH context, and get back only "
+            "its condensed result. Prefer this over inline tool calls whenever the intermediate "
+            "output could be large — it keeps this conversation's context window small. The "
+            "subagent has the same tools (except delegate_task) but cannot see this conversation, "
+            "so make `task` fully self-contained."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "task": {
+                    "type": "string",
+                    "description": "Complete, self-contained instructions: what to do and what to return.",
+                },
+                "context": {
+                    "type": "string",
+                    "description": "Optional background/data the subagent needs (it cannot see this conversation).",
+                },
+            },
+            "required": ["task"],
+            "additionalProperties": False,
+        },
+    },
+}
 TOOL_RETRY_SYSTEM_PROMPT = (
     "Your previous tool call failed because the tool arguments were not valid JSON. "
     "Retry carefully. Use exactly one tool call if needed, keep arguments minimal, and ensure the arguments are strict valid JSON. "
@@ -257,8 +306,8 @@ FALSE_CODING_COMPLETION_RETRY_PROMPT = (
 
 # Detects user questions about external facts that require live tool calls.
 FACTUAL_QUERY_RE = re.compile(
-    r"\b(appointment|calendar|schedule|meeting|event|reminder|next up|what's next|"
-    r"email|emails|mail|draft|drafts|inbox|sent mail|"
+    r"\b(appointments?|calendars?|schedules?|meetings?|events?|reminders?|next up|what's next|"
+    r"emails?|mail|drafts?|inbox|sent mail|"
     r"search|find|look up|check (my |the )?(calendar|email|drive|files|folder)|"
     r"list (my )?(events|appointments|meetings|emails|drafts|files|folders)|"
     r"what (do I have|is on|am I doing)"
@@ -287,6 +336,66 @@ FACTUAL_HALLUCINATION_FAIL_MESSAGE = (
     "I can't verify that from real data right now — the tool call to check it didn't go through. "
     "Rather than guess, I'm telling you I don't actually know. Try again, or check it directly."
 )
+
+# ── Force-tool-first detection ───────────────────────────────────────────────
+# For questions that need external, current, or verifiable facts we set
+# tool_choice="required" on the FIRST turn so the model must consult a tool
+# instead of answering (and fabricating) from memory. FACTUAL_QUERY_RE above
+# already covers the calendar/email/file/search domains; these three add general
+# world-knowledge questions (people, companies, prices, events, news). The
+# hard-suppress guard prevents forcing on greetings, self/meta questions, and
+# tasks that operate on content the user already pasted — where a forced web
+# search would be wrong or annoying.
+FORCE_TOOL_LOOKUP_RE = re.compile(
+    r"\b("
+    r"look (?:it|this|that)? ?up|search(?: for| online| the web)?|find out|google|"
+    r"look into|check (?:online|the web)|"
+    r"latest|current(?:ly)?|most recent|recently|right now|as of (?:today|now)|"
+    r"up[- ]?to[- ]?date|today'?s|"
+    r"news|headlines|weather|forecast|"
+    r"price|prices|cost|costs|worth|market cap|share price|stock price|ticker|"
+    r"exchange rate|conversion rate|revenue|valuation|net worth|population|"
+    r"ceo|founder|founded|headquarters|hq|acquired|"
+    r"phone number|contact (?:details|info)|opening hours"
+    r")\b",
+    re.IGNORECASE,
+)
+# Interrogative + a factual verb/attribute anywhere in the same clause
+# ("who won ...", "when was ... founded", "how many people live in ...").
+FORCE_TOOL_FACT_QUESTION_RE = re.compile(
+    r"\b(who|what|when|where|which|whose|how many|how much|how old|how tall|how long|how far)\b"
+    r"[^?.!\n]{0,60}?\b("
+    r"won|wins?|discovered|invented|founded|created|wrote|written|authored|directed|produced|"
+    r"released|launched|born|died|happened|occurred|acquired|merged|elected|appointed|"
+    r"population|capital|located|headquartered|owns?|owned|president|prime minister|"
+    r"costs?|priced?|worth|weighs?|revenue|valuation"
+    r")\b",
+    re.IGNORECASE,
+)
+# Interrogative immediately followed by a Capitalized proper-noun entity. Case
+# sensitive on purpose — the capital letter is what signals a named entity, so
+# "where is Berlin" fires but "where is it" does not.
+FORCE_TOOL_ENTITY_RE = re.compile(
+    r"\b(?:who|whose|when|where|which)\b[^?.!\n]{0,40}?\b[A-Z][A-Za-z0-9&.'\-]{2,}"
+)
+FORCE_TOOL_HARD_SUPPRESS_RE = re.compile(
+    r"^\s*(hi|hello|hey|yo|thanks|thank you|thx|ok|okay|k|cool|nice|great|"
+    r"good (?:job|morning|afternoon|evening)|well done|lol|haha|sure|yes|yeah|yep|no|nope|"
+    r"got it|nvm|never mind|please|stop|wait|continue|go on|reset)\b"
+    r"|\b(who are you|what are you|what can you do|what do you do|your name|about yourself|"
+    r"how are you|how do you work|what did you (?:just )?(?:do|say|mean)|are you (?:able|there|ok|sure))\b"
+    r"|\bthis (?:code|text|message|email|draft|snippet|paragraph|file|document|content|list|table)\b"
+    r"|\bthe (?:above|following|below|previous|attached)\b",
+    re.IGNORECASE,
+)
+# Compact tool set a forced GENERAL-KNOWLEDGE query is limited to, so forcing a
+# tool call never balloons the prompt with 130+ tool schemas and never wastes
+# the forced call on an irrelevant Drive search. Web search + fetch + RAG + python.
+FORCE_TOOL_RESEARCH_SET: set[str] = {
+    "ddg_search", "brave_web_search", "brave_local_search",
+    "fetch_readable", "fetch_txt", "fetch_markdown", "fetch_html", "fetch_json",
+    "fetch_youtube_transcript", "rag_query", "execute_python",
+}
 
 WRAP_UP_PROMPT = (
     "TOOL BUDGET EXHAUSTED. You may not make any more tool calls this turn. "
@@ -527,7 +636,7 @@ _TOOL_CALL_DECAY_REMINDER = (
 # Gmail tools + core instead of 136 tools where Gmail is invisible.
 TOOL_CORE_ALWAYS: set[str] = {
     "execute_python", "render_pptx_slides",
-    "brave_web_search", "brave_local_search",
+    "ddg_search", "brave_web_search", "brave_local_search",
     "fetch_readable", "fetch_txt", "fetch_markdown", "fetch_html",
     "fetch_json", "fetch_youtube_transcript",
     "rag_query",
@@ -884,6 +993,11 @@ class CarrierTechAgent:
             except Exception as exc:
                 log.warning("Skipping MCP %s: %s", url, exc)
 
+        # Native subagent tool: always offered, never routed to an MCP client
+        # (dispatched inline in the tool loop; see _run_delegate_task).
+        if not any(t["function"]["name"] == DELEGATE_TASK_TOOL_NAME for t in self.tools):
+            self.tools.append(DELEGATE_TASK_TOOL)
+
     def _select_relevant_tools(self, messages: list[dict[str, Any]]) -> tuple[list[str] | None, str]:
         """Pick only the tools whose domain keywords appear in the conversation.
 
@@ -929,6 +1043,32 @@ class CarrierTechAgent:
                  len(allowed), len(self.tools),
                  ", ".join(matched_labels) if matched_labels else "(core only)")
         return sorted(allowed), summary
+
+    def _force_tool_first_category(self, text: str) -> str | None:
+        """Decide whether the first turn MUST call a tool, and which tool family.
+
+        Returns:
+          "domain"   -> calendar/email/file/search query; keep whatever tools
+                        dynamic selection already chose for it.
+          "research" -> general world-knowledge query (person, company, price,
+                        event, news); pin to FORCE_TOOL_RESEARCH_SET so the
+                        forced call stays small and web-focused.
+          None       -> do not force (greeting, self/meta, or a task that
+                        operates on content the user already provided).
+        """
+        if not text or not isinstance(text, str):
+            return None
+        if FORCE_TOOL_HARD_SUPPRESS_RE.search(text):
+            return None
+        if FACTUAL_QUERY_RE.search(text):
+            return "domain"
+        if (
+            FORCE_TOOL_LOOKUP_RE.search(text)
+            or FORCE_TOOL_FACT_QUESTION_RE.search(text)
+            or FORCE_TOOL_ENTITY_RE.search(text)
+        ):
+            return "research"
+        return None
 
     def list_models(self) -> dict[str, Any]:
         response, _headers = http_json(self.models_url, method="GET", payload=None, timeout=30)
@@ -981,7 +1121,7 @@ class CarrierTechAgent:
     def _estimate_tokens(text: str) -> int:
         return int(len(text) / _CHARS_PER_TOKEN) + 1
 
-    def _estimate_turns_tokens(self, turns: list[dict[str, Any]]) -> int:
+    def _estimate_turns_tokens(self, turns: list[dict[str, Any]], *, include_tools: bool = True) -> int:
         """Rough token estimate for the messages plus the fixed tool-definition overhead."""
         total = 0
         for turn in turns:
@@ -994,20 +1134,30 @@ class CarrierTechAgent:
             if turn.get("reasoning_content"):
                 total += self._estimate_tokens(str(turn["reasoning_content"]))
         # Tool schemas are resent on every request; count them once.
-        if self.tools:
+        if include_tools and self.tools:
             total += self._estimate_tokens(json.dumps(self.tools, default=str))
         return total
 
-    def _compact_turns(self, turns: list[dict[str, Any]], reserved_output: int) -> bool:
-        """Compact the oldest tool exchanges in place when nearing the context limit.
+    def _compact_turns(self, turns: list[dict[str, Any]], reserved_output: int, *, aggressive: bool = False) -> bool:
+        """Compact the oldest exchanges in place when nearing the context limit.
 
-        Collapses old tool results into short placeholders (keeping the assistant's
-        tool-call intent and a stub of the result) so a long tool chain within a
-        single request can't exceed n_ctx and 502. Returns True if it compacted.
-        The system message and the most recent exchanges are always preserved.
+        Three escalating passes, always preserving the system turn and the most
+        recent exchanges verbatim:
+          1. Collapse old tool results into short placeholders (keeping the
+             assistant's tool-call intent and a stub of the result).
+          2. Stub oversized user/assistant history messages — caller-supplied
+             conversation history can overflow n_ctx just as tool chains can.
+          3. Drop the oldest middle exchanges wholesale, in blocks that keep
+             tool-call/result pairing intact.
+        With `aggressive` set (the overflow-retry path) the budget targets the
+        full window instead of the soft-ratio budget. Returns True if it
+        compacted anything.
         """
         n_ctx = self._resolve_n_ctx()
-        budget = int((n_ctx - max(0, reserved_output)) * COMPACTION_TRIGGER_RATIO)
+        if aggressive:
+            budget = n_ctx - max(0, reserved_output) - CONTEXT_CLAMP_MARGIN
+        else:
+            budget = int((n_ctx - max(0, reserved_output)) * COMPACTION_TRIGGER_RATIO)
         estimate = self._estimate_turns_tokens(turns)
         log.info(
             "Context check: estimate=%d budget=%d n_ctx=%d reserved=%d turns=%d",
@@ -1016,13 +1166,17 @@ class CarrierTechAgent:
         if estimate <= budget:
             return False
 
-        # Preserve the system turn (index 0) and the last few turns verbatim;
-        # compact tool results in the middle, oldest first.
+        # Preserve the system turn (index 0) and the last few turns verbatim.
         PRESERVE_TAIL = 6
-        start = 1 if turns and turns[0].get("role") == "system" else 0
-        end = len(turns) - PRESERVE_TAIL
         compacted_any = False
-        for i in range(start, max(start, end)):
+
+        def bounds() -> tuple[int, int]:
+            start = 1 if turns and turns[0].get("role") == "system" else 0
+            return start, max(start, len(turns) - PRESERVE_TAIL)
+
+        # Pass 1: stub old tool results, oldest first.
+        start, end = bounds()
+        for i in range(start, end):
             turn = turns[i]
             if turn.get("role") != "tool":
                 continue
@@ -1038,9 +1192,50 @@ class CarrierTechAgent:
             if self._estimate_turns_tokens(turns) <= budget:
                 break
 
+        # Pass 2: stub oversized caller-supplied history messages (user/assistant
+        # prose; never tool-call turns — their structure must stay intact).
+        if self._estimate_turns_tokens(turns) > budget:
+            start, end = bounds()
+            for i in range(start, end):
+                turn = turns[i]
+                if turn.get("role") not in ("user", "assistant") or turn.get("tool_calls"):
+                    continue
+                content = turn.get("content")
+                if not isinstance(content, str) or len(content) <= 600:
+                    continue
+                stub = content[:400].rstrip()
+                turns[i] = {
+                    **turn,
+                    "content": f"{stub}\n[... earlier history message compacted: {len(content):,} chars dropped to free context ...]",
+                }
+                compacted_any = True
+                if self._estimate_turns_tokens(turns) <= budget:
+                    break
+
+        # Pass 3: still too big — drop the oldest middle exchanges wholesale.
+        # An assistant turn carrying tool_calls is removed only together with
+        # ALL of its tool-result turns (and never when those results reach into
+        # the preserved tail), so no orphaned tool calls/results remain.
+        while self._estimate_turns_tokens(turns) > budget:
+            start, end = bounds()
+            if start >= end:
+                break
+            first = turns[start]
+            block_end = start + 1
+            if first.get("role") == "assistant" and first.get("tool_calls"):
+                probe = start + 1
+                while probe < len(turns) and turns[probe].get("role") == "tool":
+                    probe += 1
+                if probe > end:
+                    break
+                block_end = probe
+            del turns[start:block_end]
+            compacted_any = True
+            log.warning("Dropped %d oldest history turn(s) to fit context", block_end - start)
+
         if compacted_any:
             log.warning(
-                "Compacted tool history to fit context (n_ctx=%d, reserved_output=%d, est=%d/%d budget)",
+                "Compacted history to fit context (n_ctx=%d, reserved_output=%d, est=%d/%d budget)",
                 n_ctx, reserved_output, self._estimate_turns_tokens(turns), budget,
             )
         return compacted_any
@@ -1070,17 +1265,20 @@ class CarrierTechAgent:
         payload.setdefault("repeat_penalty", float(agent_dashboard.get("repeat_penalty")))
         payload.setdefault("repeat_last_n", 64)
         payload.setdefault("temperature", float(agent_dashboard.get("temperature")))
+        # Nucleus/top-k floor is the main defence against fabrication: without it
+        # vLLM samples with top_p=1.0 / top_k=-1 (the whole vocabulary), so the
+        # low-probability tail — where invented names, dates, and links come from
+        # — stays reachable on every token. Apply Qwen3's recommended sampling for
+        # the active mode. setdefault means an explicit per-request value wins.
         if should_disable_thinking(model):
             payload["chat_template_kwargs"] = {"enable_thinking": False}
-            # Qwen3 recommended sampling for non-thinking mode. Apply only when
-            # the caller has not overridden the value, so explicit requests win.
-            qwen_defaults = {
-                "top_p": 0.8,
-                "top_k": 20,
-                "min_p": 0,
-            }
-            for key, value in qwen_defaults.items():
-                payload.setdefault(key, value)
+            # Qwen3 recommended sampling for non-thinking mode.
+            qwen_defaults = {"top_p": 0.8, "top_k": 20, "min_p": 0}
+        else:
+            # Qwen3 recommended sampling for thinking mode (the default path).
+            qwen_defaults = {"top_p": 0.95, "top_k": 20, "min_p": 0}
+        for key, value in qwen_defaults.items():
+            payload.setdefault(key, value)
         if self.tools and not disable_tools:
             tools = self.tools
             allowed = incoming.get("_allowed_tools")
@@ -1098,7 +1296,33 @@ class CarrierTechAgent:
                     tools = filtered
             payload["tools"] = tools
             payload["tool_choice"] = "required" if force_tools else "auto"
+        # vLLM hard-rejects prompt+max_tokens > n_ctx with HTTP 400 instead of
+        # truncating, so never ask for more output than the window can hold.
+        # The chars-based estimate can undercount dense text; _run_turn retries
+        # once with the server's exact count if this clamp wasn't enough.
+        max_tokens = int(payload.get("max_tokens") or 0)
+        if max_tokens > 0:
+            n_ctx = self._resolve_n_ctx()
+            prompt_estimate = self._estimate_turns_tokens(turns, include_tools="tools" in payload)
+            headroom = n_ctx - prompt_estimate - CONTEXT_CLAMP_MARGIN
+            if headroom < max_tokens:
+                clamped = max(headroom, MIN_OUTPUT_TOKENS)
+                log.warning(
+                    "Clamping max_tokens %d -> %d (prompt~%d of n_ctx=%d)",
+                    max_tokens, clamped, prompt_estimate, n_ctx,
+                )
+                payload["max_tokens"] = clamped
         return payload
+
+    @staticmethod
+    def _parse_context_overflow(message: str) -> tuple[int, int] | None:
+        """Extract (context_limit, prompt_tokens) from a vLLM/OpenAI-style
+        'maximum context length' rejection. Returns None if it doesn't match."""
+        limit = re.search(r"maximum context length is (\d+) tokens", message)
+        prompt = re.search(r"(\d+) input tokens", message) or re.search(r"\((\d+) in the messages", message)
+        if not limit or not prompt:
+            return None
+        return int(limit.group(1)), int(prompt.group(1))
 
     def _run_turn(self, turns: list[dict[str, Any]], incoming: dict[str, Any], *, disable_tools: bool = False, force_tools: bool = False) -> dict[str, Any]:
         payload = self._llama_payload(turns, incoming, disable_tools=disable_tools, force_tools=force_tools)
@@ -1109,9 +1333,79 @@ class CarrierTechAgent:
             elapsed = time.monotonic() - started_at
             limit_str = f"{DEFAULT_TIMEOUT}s" if DEFAULT_TIMEOUT else "none"
             raise RuntimeError(f"llama-server timed out after {elapsed:.1f}s (limit {limit_str})") from exc
+        except RuntimeError as exc:
+            # The proactive clamp works from a chars-based estimate that can
+            # undercount; on a context-length rejection the server tells us
+            # the exact prompt size, so refit max_tokens and retry once.
+            overflow = self._parse_context_overflow(str(exc))
+            if overflow is None:
+                raise
+            n_ctx, prompt_tokens = overflow
+            retry_max = n_ctx - prompt_tokens - 64
+            if retry_max < MIN_OUTPUT_TOKENS:
+                # No room even for a minimal reply: shed history aggressively
+                # and rebuild the payload instead of giving up immediately.
+                log.warning(
+                    "Prompt (%d tokens) fills the %d-token window; aggressively compacting history",
+                    prompt_tokens, n_ctx,
+                )
+                self._compact_turns(turns, MIN_OUTPUT_TOKENS, aggressive=True)
+                payload = self._llama_payload(turns, incoming, disable_tools=disable_tools, force_tools=force_tools)
+            else:
+                log.warning(
+                    "Context overflow (prompt=%d, n_ctx=%d); retrying with max_tokens=%d (was %s)",
+                    prompt_tokens, n_ctx, retry_max, payload.get("max_tokens"),
+                )
+                payload["max_tokens"] = retry_max
+            try:
+                response, _headers = http_json(self.chat_url, payload=payload, timeout=DEFAULT_TIMEOUT)
+            except RuntimeError as retry_exc:
+                if self._parse_context_overflow(str(retry_exc)) is None:
+                    raise
+                raise RuntimeError(
+                    f"Prompt ({prompt_tokens} tokens) leaves no room for a reply "
+                    f"in the {n_ctx}-token context window even after compacting history; "
+                    "clear or shorten the conversation history"
+                ) from retry_exc
         elapsed = time.monotonic() - started_at
         log.info("llama turn completed in %.1fs", elapsed)
         return response
+
+    def _run_delegate_task(self, arguments: dict[str, Any]) -> str:
+        """Run a subtask in a fresh context (subagent) and return only its result.
+
+        The subagent gets the same MCP tools but none of the caller's history,
+        and delegate_task itself is withheld so delegation cannot recurse. Large
+        intermediate tool outputs stay in the subagent's context; only the
+        condensed result enters the caller's window.
+        """
+        task = str(arguments.get("task") or "").strip()
+        if not task:
+            return "[delegate_task error: 'task' is required]"
+        context = str(arguments.get("context") or "").strip()
+        user_content = task if not context else f"{task}\n\nBackground/context:\n{context}"
+        allowed = [name for name in self.tool_router if name != DELEGATE_TASK_TOOL_NAME]
+        sub_incoming: dict[str, Any] = {
+            "messages": [
+                {"role": "system", "content": DELEGATE_SYSTEM_PROMPT},
+                {"role": "user", "content": user_content},
+            ],
+            # _step skips the planner/orchestrator for the nested call; the
+            # subagent runs the plain tool loop with a bounded budget.
+            "_step": True,
+            "_max_iterations": DELEGATE_MAX_ITERATIONS,
+            "max_tokens": DELEGATE_MAX_TOKENS,
+        }
+        if allowed:
+            sub_incoming["_allowed_tools"] = allowed
+        try:
+            response = self.chat_completions(sub_incoming)
+        except Exception as exc:
+            log.warning("delegate_task subagent failed: %s", exc)
+            return f"[delegate_task error: {exc}]"
+        message = (response.get("choices") or [{}])[0].get("message", {})
+        content = str(message.get("content") or "").strip()
+        return content or "[delegate_task returned no content]"
 
     def chat_completions(self, incoming: dict[str, Any]) -> dict[str, Any]:
         """Tracked entry point: registers the request with the dashboard, then
@@ -1227,11 +1521,24 @@ class CarrierTechAgent:
                 latest_user = ""
                 for m in reversed(messages):
                     if m.get("role") == "user":
-                        latest_user = str(m.get("content") or "")
+                        c = m.get("content")
+                        # Only string content: a multimodal (image) message needs
+                        # vision, not a forced web/tool call.
+                        latest_user = c if isinstance(c, str) else ""
                         break
-                if FACTUAL_QUERY_RE.search(latest_user):
-                    log.info("Factual query detected; forcing tool call on first turn")
+                _force_category = self._force_tool_first_category(latest_user)
+                if _force_category:
                     force_tools_next_turn = True
+                    if _force_category == "research":
+                        # Pin the forced turn to the compact research toolset so it
+                        # can't balloon context or be spent on an irrelevant Drive
+                        # search — even if dynamic tool selection is turned off.
+                        research = sorted(
+                            t for t in FORCE_TOOL_RESEARCH_SET if t in self.tool_router
+                        )
+                        if research:
+                            incoming["_allowed_tools"] = research
+                    log.info("Forcing tool call on first turn (%s query)", _force_category)
             evidence_retry_used = False
             upload_retry_used = False
             false_completion_retry_used = False
@@ -1307,9 +1614,10 @@ class CarrierTechAgent:
                         # Salvage: model emitted a tool call as plain text in `content`.
                         # Try the carriertech-qwen3.6 XML format first, then JSON.
                         content_str = str(message.get("content") or "")
-                        salvaged = extract_xml_tool_call(content_str, set(self.tool_router.keys()))
+                        known_tool_names = {t["function"]["name"] for t in self.tools}
+                        salvaged = extract_xml_tool_call(content_str, known_tool_names)
                         if salvaged is None:
-                            salvaged = extract_inline_tool_call(content_str, set(self.tool_router.keys()))
+                            salvaged = extract_inline_tool_call(content_str, known_tool_names)
                         if salvaged is not None:
                             tool_name, tool_args, matched_blob = salvaged
                             log.warning(
@@ -1554,7 +1862,25 @@ class CarrierTechAgent:
                             continue
 
                         client = self.tool_router.get(tool_name)
-                        if client is None:
+                        if tool_name == DELEGATE_TASK_TOOL_NAME:
+                            log.info("tool call -> delegate_task (subagent, fresh context)")
+                            tool_started = time.monotonic()
+                            result = self._run_delegate_task(arguments)
+                            log.info(
+                                "tool call done <- delegate_task (%.1fs, %d chars)",
+                                time.monotonic() - tool_started,
+                                len(result),
+                            )
+                            log_transcript(
+                                "tool_call",
+                                request_id=request_id,
+                                phase=phase,
+                                tool=tool_name,
+                                arguments=arguments,
+                                result=result,
+                            )
+                            tool_log.append({"tool": tool_name, "arguments": arguments, "result": result})
+                        elif client is None:
                             log.warning("Model requested unknown tool: %s", tool_name)
                             result = f"[unknown tool: {tool_name}]"
                             log_transcript(

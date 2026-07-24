@@ -1,0 +1,379 @@
+# NIHR RAG CHEAT SHEET
+# CarrierTech / Computed Ultrasound (CUS) Projects
+# Last Updated: 2026-07-17
+
+================================================================================
+## 1. PROJECT OVERVIEW
+================================================================================
+
+### Company
+- **CarrierTech Ltd** (Company No. 14669597)
+- Contact: jade@carriertech.uk
+- Founder: Jason Carrier (qualified sonographer)
+
+### Core Technology: Computed Ultrasound (CUS)
+- Handheld ultrasound probe + standard smartphone
+- AI-guided acquisition for non-specialist operators (HCAs, nurses, GPs)
+- Real-time on-screen prompts guide scan acquisition
+- Automatic verification of image completeness
+- 3D volumetric reconstruction in <3 minutes
+- Standard DICOM and NIfTI output for PACS integration
+- Non-medical-device software (MHRA Borderline correspondence on file)
+- Current TRL: 5-6 in community settings
+
+### Three Commercial Modules
+1. **Prostate** - urological pathway
+2. **KUB** (Kidney, Ureter, Bladder) - urological pathway
+3. **Trans-abdominal Pelvic** - gynaecological pathway
+
+### Proof-of-Concept (Completed)
+- 88-patient independent clinical evaluation in community clinic
+- High concordance with conventional hospital ultrasound
+- HCAs trained in 2 days (establishes skill floor)
+- Validated across Prostate, KUB, and Pelvic pathways
+
+================================================================================
+## 2. NIHR APPLICATIONS
+================================================================================
+
+### Application 1: NIHR i4i FAST (2026/387)
+- **Title:** "Evaluating the Integration of a Guided 3D Ultrasound Imaging System in Community Settings"
+- **Lead Applicant:** Mr Jason Carrier
+- **Submitted:** April 2026
+- **Status:** Commissioned
+- **Reference:** NIHR521955
+
+#### Single Research Question:
+"Can CUS be successfully embedded into a community clinic setting, in the hands of non-specialist staff, in a manner that integrates into the workflow, and is accepted by both clinicians and patients as part of a community-first diagnostic pathway?"
+
+#### Primary Aim:
+Evaluate operational integration of CUS into community urology pathway
+- Workflow feasibility
+- Staff and patient acceptability
+- Time-to-result vs. traditional pathways
+
+#### Study Design:
+- Same-day CUS scan offered to patients already being referred for ultrasound
+- Community urology clinic in Greater Manchester (GM ICS)
+- Primary site projected: 30 CUS scans/month per consultant
+- Existing commercial relationship with site
+
+#### Work Packages:
+- **WP1 (M1-2):** Ethics/HRA submission, site agreements, equipment procurement
+- **WP2 (M2-4):** HCA training, competency sign-off, pilot scans, PACS integration
+- **WP3 (M3-9):** Patient scanning, usability data, patient satisfaction, operational metrics, paired concordance, blinded radiological review
+- **WP4 (M6-12):** Statistical analysis, open-access publication, ICS implementation guide
+- **WP5 (throughout):** Knowledge mobilisation, patient and practitioner advisory group
+
+#### Expected Outcomes:
+- **Primary:** Operational Integration evidence
+- **Secondary:** Pathway Integration (proportion of referrals where CUS finding sufficient for management without onward imaging referral)
+
+### Application 2: NIHR Innovation Catalyst (2026/447)
+- **Title:** "Same-Day Pelvic Imaging in Women's Health Hubs Using Guided Computed Ultrasound"
+- **Duration:** 24 months
+- **Submitted:** June 2026
+- **Focus:** Female pelvic/gynaecological imaging in community women's health hubs
+
+#### Overall Aim:
+Validate community-delivered, non-specialist-operated transabdominal pelvic ultrasound using CUS
+
+#### Key Objectives:
+1. **Image Quality Assessment** - blinded multi-rater comparison of CUS vs. conventional US
+2. **Measurement Concordance** - endometrial thickness, uterine dimensions, ovarian volume (ICC >0.85, MAPE <10%)
+3. **BMI Sub-Analysis** - powered comparison in BMI≥30 group (n≈60) vs. BMI<30 (n≈45)
+4. **Decision Concordance** - same management decision from CUS as conventional US (≥80% agreement)
+5. **Inter-rater Agreement** - Fleiss' kappa >0.60 for CUS
+6. **Community Deployment** - n=200 across two women's health hubs
+7. **Health Economics** - cost per episode, cost per averted referral, ICS budget impact
+8. **Dissemination** - ≥1 manuscript, ≥1 national meeting, ≥2 ICB procurement engagements
+
+#### Phased Study Design:
+- **Phase 1 (M1-3):** Setup, governance, ethics, PPI, site activation
+- **Phase 2 (M3-7):** Operator training and competency certification
+- **Phase 3 (M7-12):** Paired CUS vs. conventional US comparison (n=105)
+- **Go/No-Go (M12):** Advisory Board review
+- **Phase 4 (M13-21):** Community deployment across two hubs (n=200)
+- **Phase 5 (M19-23):** Health economic modelling (£30,000)
+- **Phase 6 (M21-24):** Dissemination and commissioning evidence (£35,700)
+
+#### Sites:
+- Wigan Women's Health Hub (primary)
+- Second community hub (GM/WY ICB area)
+
+#### Exit Point:
+TRL 7 - equivalence demonstrated, community workflow validated, health economic model ICB-validated
+- Subsequent tranche: multi-site CUS-vs-TVUS comparison
+
+================================================================================
+## 3. HEALTH PROBLEM ADDRESSED
+================================================================================
+
+### Structural Crisis in NHS Ultrasound
+- Chronic shortage of trained sonographers
+- Patients wait 6-12 weeks after referral for hospital scan
+- Average wait: 6-15 weeks
+
+### Access Inequity
+- Diagnostic access correlates inversely with deprivation
+- Compounded barriers: travel burden, lack of local infrastructure
+- Rural areas, deprived communities, limited mobility populations most affected
+- Late diagnosis of treatable conditions (e.g., prostate cancer) in hardest-to-reach populations
+
+### Specific Problems (Pelvic/Gynaecological)
+1. **Sonographer workforce shortage** - cannot offer community ultrasound
+2. **Inter-operator variability** - different sonographers freeze different frames
+3. **BMI-related degradation** - 28% of UK women have BMI≥30; receive lower-quality imaging
+4. **Escalation to invasive alternatives** - TVUS when transabdominal inadequate; distressing/refused by many women
+
+### Current Pathway Costs:
+- Hospital transabdominal US: £60-£120 per episode
+- TVUS escalation: £120-£200
+- CUS community episode: £25-£35 (operator time, consumables, software licence)
+
+================================================================================
+## 4. KEY PERSONNEL
+================================================================================
+
+### Core Team
+- **Jason Carrier** - Founder, technical lead, qualified sonographer, HCA training delivery
+- **Jade Dougoud** - Study manager, operational delivery, PPI, ICB engagement, primary NIHR contact
+- **Dr Sean Walsh** - Clinical lead, site-level recruitment, Wigan hub workflow integration
+- **Dr Arman Parsai** - Consultant Radiologist, imaging specialist, quality assurance
+- **Jane Boland** - Independent sonographer, sonographic competency assessment, CUS reporting
+- **Dr Shaila Bhatti** - Co-Applicant, public contributor, patient experience perspective
+
+### Additional Roles
+- **Research Fellow** (0.3 FTE) - early-career researcher, co-leads PPI and qualitative study
+- **Independent Statistician** (~5 weeks) - independent data custody and analysis
+- **External Health Economist** (~35 days) - model construction, ICB validation
+
+### Advisory Board
+- Standing seats for public contributor
+- Independent sonographer (Jane Boland)
+- Imaging specialist (Dr Parsai)
+- Authority to pause recruitment on safety grounds
+
+================================================================================
+## 5. METHODOLOGY DETAILS
+================================================================================
+
+### Image Quality Assessment (Phase 3)
+- Three independent blinded raters score each CUS volume and paired conventional US
+- Likert scale for visualisation quality
+- Primary structures: uterus, endometrium, cervix, both ovaries, adnexa, pouch of Douglas
+- Modality presentation order randomised
+- True modality blinding impossible (3D volume visually distinct from 2D frames)
+
+### Statistical Analysis
+- **Image quality:** Wilcoxon signed-rank test per structure
+- **Inter-rater reliability:** Fleiss' kappa (success: >0.60)
+- **Measurements:** Bland-Altman, ICC (success: >0.85), Lin's concordance
+- **BMI sub-analysis:** McNemar's test for paired proportions
+- **Power:** n=60 in BMI≥30 subgroup provides 80% power at α=0.05
+
+### Sample Size
+- Total n=105 for Phase 3
+- BMI≥30 stratum: n≈60 (powered for moderate CUS advantage)
+- BMI<30 stratum: n≈45 (reference group)
+- Phase 4: n=200 across two hubs
+
+### Ethics & Regulatory
+- REC/HRA full review via IRAS
+- Submitted M1, approval anticipated by M4
+- Operator training proceeds in parallel (no patient contact)
+- NHS Support Costs identified via SoECAT
+- UK GDPR compliant data handling
+- TLS-encrypted UK-resident data hosting
+
+================================================================================
+## 6. COMPETITIVE LANDSCAPE
+================================================================================
+
+### CUS Differentiators:
+- Only product combining: AI-guided non-specialist acquisition + automated quality verification + 3D volumetric reconstruction for community pelvic imaging
+
+### Competitors (each fails on at least one dimension):
+| Product | Limitation |
+|---------|-----------|
+| Conventional 2D TA US (GE, Philips, Siemens) | Cart-based (£20k-£80k), sonographer-dependent, 2D only, BMI-limited |
+| POCUS (Butterfly ~£2k, Clarius ~£5k) | Portable but 2D only, no AI pelvic guidance, no quality verification |
+| 3D US (GE Voluson, Samsung WS80A) | £50k-£150k, hospital-based, specialist-operated, obstetric focus |
+| AI guidance (Caption Health/GE) | Cardiac only, no pelvic module, hospital ecosystem |
+
+### Freedom to Operate:
+- Informal FTO completed internally
+- No blocking patents identified
+- Formal FTO search by patent attorney budgeted during study
+- All new IP resides with CarrierTech
+
+================================================================================
+## 7. COMMERCIAL MODEL
+================================================================================
+
+### NHS Cost Model:
+- Hardware: ~£10,500 per set (purchase or lease)
+- Software licence: £5 per scan (gross margin >90%, marginal cost near zero)
+- Total CUS episode: £25-£35
+- vs. Hospital TA US: £60-£120
+- vs. TVUS: £120-£200
+
+### Revenue Model:
+- Per-scan software licensing (£5/scan)
+- Hub purchases/leases hardware
+- No capital expenditure on software
+- Recurring NHS revenue per additional community site
+
+### Commercial Relationships:
+- Apollo Radiology International (5 hospitals, pathway to 73) - proof-of-concept discussion
+- Active UK healthcare provider discussions
+- Existing commercial relationship with GM ICS primary site
+
+### Barriers to Adoption:
+- Primary barrier: absence of community health-economic evidence
+- This study generates the commissioning case
+
+================================================================================
+## 8. DISSEMINATION & KNOWLEDGE MOBILISATION
+================================================================================
+
+### Academic Output:
+- Open-access publication (BJOG or Ultrasound in Obstetrics & Gynecology)
+- Second paper: qualitative findings (Research Fellow-led)
+- Presentations at BMUS and RCOG
+
+### NHS Commissioning:
+- Three-session ICS commissioning roadshow (GM and WY ICBs)
+- Commissioning Evidence Pack (co-developed with ICBs)
+- ≥2 ICB procurement engagements
+- Commissioner briefing summarising study output
+
+### Public Engagement:
+- Plain-English summaries via Wellbeing of Women, Endometriosis UK, Fibroid Network
+- PPI-co-produced materials
+- Patient and practitioner advisory group throughout
+
+### Tracking:
+- Advisory Board reviews at each milestone
+- Negative findings published with equal rigour
+
+================================================================================
+## 9. TIMELINE & MILESTONES
+================================================================================
+
+### FAST Application (12 months)
+- M1-2: Setup
+- M2-4: Training
+- M3-9: Scanning & data collection
+- M6-12: Analysis & publication
+
+### Catalyst Application (24 months)
+- M1-3: Phase 1 (setup)
+- M3-7: Phase 2 (training)
+- M7-12: Phase 3 (paired comparison, n=105)
+- M12: Go/No-Go decision
+- M13-21: Phase 4 (community deployment, n=200)
+- M19-23: Phase 5 (health economics)
+- M21-24: Phase 6 (dissemination)
+
+### Key Milestones:
+- M4: Ethics approval
+- M7: Recruitment begins
+- M12: Equivalence data reviewed
+- M15: ~n=100 recruited
+- M21: Recruitment complete
+- M23: Health economic model validated
+- M24: Primary manuscript submitted
+
+### Post-Project (Months 1-12):
+- M1-3: Publication + GM ICS sharing
+- M3-6: Procurement conversations with GM ICS + 2 additional ICS partners
+- M6-12: Deploy to 5-10 additional community sites
+- Parallel: Larger NIHR evaluation application
+
+================================================================================
+## 10. KEY NUMBERS & METRICS
+================================================================================
+
+| Metric | Value |
+|--------|-------|
+| PoC patients | 88 |
+| Catalyst Phase 3 n | 105 |
+| Catalyst Phase 4 n | 200 |
+| BMI≥30 subgroup n | ~60 |
+| UK women BMI≥30 | ~28% |
+| Current wait times | 6-15 weeks |
+| CUS scan time | ~90 seconds acquisition |
+| 3D reconstruction time | <3 minutes |
+| CUS episode cost | £25-£35 |
+| Hospital TA US cost | £60-£120 |
+| TVUS cost | £120-£200 |
+| Software licence per scan | £5 |
+| Hardware cost per set | ~£10,500 |
+| Health economics budget | £30,000 |
+| Dissemination budget | £35,700 |
+| Target ICC for measurements | >0.85 |
+| Target MAPE | <10% |
+| Target decision concordance | ≥80% |
+| Target Fleiss' kappa | >0.60 |
+| Target TRL at exit | 7 |
+
+================================================================================
+## 11. STRATEGIC ALIGNMENT
+================================================================================
+
+### DHSC Prevention Agenda:
+- Secondary prevention at primary point of care
+- Risk stratification through timely diagnostic imaging
+- Community-first delivery model
+
+### NHS Priorities:
+- Keep Britain Working agenda (reduces work absence in women with gynaecological conditions)
+- NHS Net Zero (reduces travel, minimal device footprint, no single-use components beyond gel/covers)
+- Design for Life principles
+
+### ICS Strategic Priorities:
+- Greater Manchester ICS: reducing diagnostic waiting times, shifting care to community settings
+- Shifting diagnostics into community settings (published ICS priorities)
+
+### Equity Arguments:
+- Diagnostic access gap maps onto deprivation, ethnicity, and age
+- CUS deployable in GP surgeries, mobile units, community clinics
+- Actively pursuing partnerships in higher-deprivation and isolated areas
+- BMI≥30 analysis: direct equity argument for adoption
+
+================================================================================
+## 12. RISKS & MITIGATION
+================================================================================
+
+### Key Risks:
+1. **Ethics delay** - Operator training proceeds in parallel (no patient contact)
+2. **Negative findings** - Published with equal rigour; specifies modifications needed
+3. **Workflow integration challenges** - Qualitative data identifies specific barriers for redesign
+4. **Low patient acceptability** - Patient advisory group and interviews identify barriers
+5. **Recruitment challenges** - Advisory Board reviews trajectory at milestones
+
+### Mitigation Strategy:
+- Partner site provides infrastructure for rapid iteration testing
+- Shortens cycle between evidence generation and redeployment
+- Findings published and shared with NIHR regardless of outcome
+
+================================================================================
+## 13. FILE REFERENCES
+================================================================================
+
+### Google Drive Folders:
+- NIHR application: 1KllFcfIK4JgJylg9vL7kHFInFQc5I48l
+- NIHR FAST April 2026: 1S-gsCwB9E76QjEuPalibs71frqVbsyRX
+- NIHR Innovation Catalyst - June 2026: 1LcoewY7BMthqnBgAeZ7OgoMhISmOP6Kp
+- NIHR i4i product development award: 1aV57B1HTFehN7jJyIz93FxrvF_pICJV7
+
+### Key Documents:
+- NIHR FAST Final Application Masterdoc.docx (1WfcwI7jpALPDxw4Fzw7rwcCZm-xFbUlx)
+- NIHR521955 Jason Carrier - Updated Full Application.pdf (1wg2BKq7EwN_fArrQ1lJleNuyxWj0Cn1m)
+- CarrierTech_NIHR_FAST_Application.docx (15Gppj9nmNYk5OzrlgAx9EVWl9_evE6tQ)
+- NIHR_FAST_Supporting_Narrative 2nd draft.docx (17i1WWe3BmjksTvee7_oS-v8QE_dCrkFn)
+
+================================================================================
+END OF CHEAT SHEET
+================================================================================

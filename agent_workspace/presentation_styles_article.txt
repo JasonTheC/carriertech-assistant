@@ -1,0 +1,74 @@
+
+# 6 Presentation Design Styles
+
+## 1. The Minimalist
+Core Philosophy: Maximum impact through radical simplicity. "Less is more."
+Key Characteristics:
+- Ample White Space: Creates visual balance, separates ideas, draws the eye to key content
+- Concise Text: "One idea per slide" - ruthlessly edited to essential keywords or short phrases
+- High-Impact Visuals: Single high-quality photograph, simple icon, or clean graph as focal point
+- Limited Color Palette: Monochromatic or neutral with a single bold accent color
+Use Cases: Investor pitches, tech demos, executive briefings, scientific lectures, product demonstrations
+Fonts: Clean sans-serif (Helvetica, Arial, Calibri)
+Layout: Simple, structured, grid-based
+Vibe: Focused, elegant, clear
+
+## 2. The Corporate
+Core Philosophy: Every presentation is a direct extension of the company's brand identity.
+Key Characteristics:
+- Unyielding Brand Alignment: Strict adherence to brand guide (colors, typography, logo)
+- Structured and Templated Layouts: Grid systems and master templates for consistency
+- Clear Visual Hierarchy: Guides viewer's eye to critical information first
+- Professional Data Visualization: Clean charts, no "chartjunk", correct chart types
+Use Cases: Board meetings, sales decks, financial reports, client proposals, internal training
+Fonts: Company's official fonts, minimum 24pt for body text
+Layout: Master slides with locked recurring elements (logos, page numbers, footers)
+Vibe: Professional, trustworthy, authoritative
+
+## 3. The Modern
+Core Philosophy: Capturing attention with dynamic, engaging, and aesthetically current visuals.
+Key Characteristics:
+- Big, Bold Typography: Large, bold sans-serif fonts for headlines as primary graphic element
+- Vibrant Gradients and Colors: Smooth color transitions, bright bold color schemes
+- Dark Mode: Dark backgrounds with light/bright text for sleek, contemporary feel
+- Subtle Interactivity and Animation: Animated charts, gently moving icons, clickable elements
+- 3D and Semi-Flat Design: Soft shadows, layered graphics, 3D imagery
+Use Cases: Marketing campaigns, product launches, tech conference keynotes
+Fonts: Bold attention-grabbing for headlines + clean sans-serif for body
+Layout: Asymmetrical layouts for energy and movement
+Vibe: Innovative, energetic, engaging
+
+## 4. The Creative
+Core Philosophy: Emotional connection, memorability, and unique aesthetic expression.
+Key Characteristics (Sub-styles):
+- Illustrated: Custom illustrations for personality and visual charm
+- Hand-Drawn: Personal, authentic, "hand-made" feel
+- Vintage/Retro: Warm earthy colors, classic serif fonts, old parchment textures
+- Photo-centric: Full-bleed high-quality images as slide backgrounds
+Use Cases: Agency pitches, artist portfolios, lifestyle/fashion/beauty brands
+Fonts: Must align with sub-style mood (serif for vintage, sans-serif for illustrated)
+Layout: Organic, varied, asymmetrical
+Vibe: Evocative, memorable, unique
+
+## 5. The Playful / Educational
+Core Philosophy: People learn better when having fun - applied gamification.
+Key Characteristics:
+- Bright and Friendly Aesthetics: Vibrant/pastel colors, bold geometric shapes, fun icons
+- Whimsical Visuals: Playful illustrations, cartoonish doodles, cute characters
+- Engaging Fonts: Chubby, rounded, "groovy" fonts for titles + clean sans-serif for body
+- Interactive Layouts: Quizzes, riddles, learning games, class agendas
+Use Cases: Classroom lessons, training workshops, onboarding, student projects
+Fonts: Fun display font for headings + clean sans-serif for body
+Layout: Visual themes like digital notebook or paper cut style
+Vibe: Stimulating, friendly, interactive
+
+## 6. The Visual Storyteller
+Core Philosophy: Structuring entire presentation as a compelling and persuasive narrative.
+Key Characteristics:
+- Clear Narrative Arc: Beginning (problem), middle (journey), end (resolution)
+- Audience as the Hero: Presenter/product is the mentor/guide
+- Emotional Connection: Resonates with hopes, fears, aspirations
+- Visuals as Plot Points: Images/charts/videos are essential components of the plot
+Use Cases: Keynote speeches, investor pitches, sales presentations, persuasive pitches
+Structure: Hero's Journey or Nancy Duarte's Sparkline framework
+Vibe: Compelling, emotional, inspiring

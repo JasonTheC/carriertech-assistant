@@ -134,7 +134,15 @@ class ChatMemory:
             if role == "system":
                 # Mid-conversation system messages (tool-call notes) break the
                 # llama chat template; fold them into the preceding message.
+                # Cap the folded note too — notes stored before the size guard
+                # (or from long tool transcripts) can dwarf the assistant cap.
                 if out:
+                    prev = out[-1]["content"]
+                    if max_assistant_chars > 0 and len(prev) + len(content) > max_assistant_chars:
+                        keep = max_assistant_chars - len(prev) - 2
+                        if keep <= 0:
+                            continue
+                        content = content[:keep] + "\n...[history note truncated]"
                     out[-1]["content"] += "\n\n" + content
                 continue
             out.append({"role": role, "content": content})

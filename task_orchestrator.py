@@ -257,13 +257,18 @@ FRAME_SYSTEM_PROMPT = (
     "2. Do FOCUSED research to ground it: web search (brave_web_search/fetch) for external or domain "
     "context, and search/getGoogleDocContent on the user's Google Drive for relevant existing materials. "
     "A few targeted lookups is enough — stay within about 6 tool calls; do not over-research.\n"
-    "3. Decide if there is a GENUINE blocking ambiguity — missing info that would change the approach "
-    "or cause rework. Do NOT ask trivial questions the user clearly expects you to infer, and do NOT ask "
-    "if the task is already clear from the request and research.\n"
+    "3. Decide if there is an ABSOLUTELY BLOCKING ambiguity — literally impossible to proceed without "
+    "more info, where the approach depends entirely on an unknown. Examples of what is NOT blocking: "
+    "any request that already specifies a target or action, preference questions the user wants you "
+    "to research and decide on, follow-up instructions that clearly build on prior context. If the "
+    "request is a verb + noun (research X, replace Y with Z, build A, find B), it is NOT ambiguous.\n"
+    "If the request is actionable as-stated, set ready_to_proceed to true with an EMPTY clarifying_questions "
+    "array. Only set ready_to_proceed to false when you literally cannot start working because of a "
+    "missing piece of information that the user must provide (not something you can research yourself).\n"
     "Reply with ONE strict JSON object and nothing else (no prose, no markdown fences):\n"
     '{"understanding": "<concise restatement>", '
     '"research_findings": "<key facts found, with sources>", '
-    '"clarifying_questions": ["<only real blockers>", "..."], '
+    '"clarifying_questions": ["<only absolute blockers — usually empty>", "..."], '
     '"ready_to_proceed": true|false}'
 )
 

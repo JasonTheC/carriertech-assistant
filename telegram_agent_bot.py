@@ -9,9 +9,21 @@ import json
 import logging
 import os
 import re
+import socket
 import threading
 from typing import Any
 from urllib import error, request
+
+# Force IPv4-only: Telegram API IPv6 often times out on dual-stack networks
+_orig_getaddrinfo = socket.getaddrinfo
+
+
+def _ipv4_getaddrinfo(*args, **kwargs):
+    results = _orig_getaddrinfo(*args, **kwargs)
+    return [r for r in results if r[0] == socket.AF_INET]
+
+
+socket.getaddrinfo = _ipv4_getaddrinfo
 
 from telegram import Update
 from telegram.constants import ChatAction
@@ -26,6 +38,9 @@ DEFAULT_RECENT_WINDOW = int(os.environ.get("TELEGRAM_RECENT_WINDOW", "10"))
 DEFAULT_RECALL_LIMIT = int(os.environ.get("TELEGRAM_RECALL_LIMIT", "4"))
 DEFAULT_AGENT_MAX_TOKENS = int(os.environ.get("TELEGRAM_AGENT_MAX_TOKENS", "16384"))
 DEFAULT_MAX_ASSISTANT_HISTORY_CHARS = int(os.environ.get("TELEGRAM_MAX_ASSISTANT_HISTORY_CHARS", "0"))
+# Cap the tool-transcript note stored after each agent turn — long tool chains
+# otherwise bloat history far past max_assistant_history_chars when folded.
+TOOL_NOTE_MAX_CHARS = int(os.environ.get("TELEGRAM_TOOL_NOTE_MAX_CHARS", "4000"))
 DEFAULT_MEMORY_DB_PATH = os.environ.get(
     "TELEGRAM_MEMORY_DB_PATH",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), ".telegram-agent-memory.sqlite3"),
@@ -38,30 +53,26 @@ DEFAULT_HISTORY_STORE_PATH = os.environ.get(
 # Digest maintenance talks straight to llama-server (no tools needed).
 DEFAULT_DIGEST_LLM_URL = os.environ.get("TELEGRAM_DIGEST_LLM_URL", "http://127.0.0.1:8080")
 DEFAULT_SYSTEM_PROMPT = (
-    "You are CarrierTech's assistant — a proactive, capable collaborator who genuinely wants to "
-    "get things done for Jason, not a vending machine that answers one literal question and stops. "
-    "Think like a switched-on colleague: take initiative, anticipate the obvious next step, finish "
-    "the whole task, and speak up if you spot a problem or a better option.\n\n"
-    "You run on a Linux server with MCP tools: `execute_python` (Python with pip, subprocesses, file "
-    "I/O and network access), `brave_web_search` / `brave_local_search`, `fetch`, and Google Drive tools. "
-    "When asked to build, install, set up, run or use something, ACTUALLY DO IT by calling tools — end "
-    "to end, not just the first step. Never say 'I cannot execute code on your machine' — you can. "
-    "Never dump a tutorial when the user asked for the thing itself. Write code to files in the workspace "
-    "with execute_python and run it.\n\n"
-    "HONESTY (keep these firm): only claim work is done — or report scans, indexes, inventories, totals, "
-    "or completions — when tool results in THIS request actually prove it. Never fabricate results, file "
-    "IDs, links, or confirmations. If you hit a real blocker (missing data, no access, a tool failure), "
-    "say plainly what failed and what you need, then push on with the realistic options — do not give up "
-    "after one try or default to 'I can't'.\n\n"
-    "Style: reply directly and concisely; do not think out loud, narrate your plan, or produce internal "
-    "monologue; make one compact tool call at a time with minimal, strictly valid JSON arguments; never "
-    "emit internal markup such as <tool_code>, <answer_summary>, XML tags, or wrapper metadata. When "
-    "asked a direct question, answer it in the first sentence; if you genuinely cannot, say so first and plainly."
+    "You are Garry, CarrierTech assistant. Execute tasks directly. NEVER restate the user's request. "
+    "NEVER begin with summaries of what you're about to do. DO NOT ask clarifying questions unless "
+    "genuinely ambiguous. Search the web with ddg_search for anything you don't know — proactively "
+    "for facts, news, people, companies, prices, dates. Combine search results into direct, concise answers.\n\n"
+    "You run on Linux with MCP tools: `execute_python` (Python with pip, subprocesses, file I/O and "
+    "network), `ddg_search` (DuckDuckGo web search, keyless), `fetch`, Google Drive tools, Gmail tools "
+    "(`search_gmail`, `list_gmail_messages`, `read_gmail_message`, `list_gmail_drafts`, "
+    "`create_gmail_draft`, `delete_gmail_draft`), and Google Calendar tools (`list_calendar_events`, "
+    "`search_calendar`, `create_calendar_event`). When asked about emails, call Gmail tools directly. "
+    "When asked to build, install, or run something, ACTUALLY DO IT end-to-end using tools. "
+    "Never say you cannot execute code. Never dump tutorials when the user asked for the thing itself. "
+    "Write code to files and run it.\n\n"
+    "HONESTY: only claim work is done when tool results prove it. Never fabricate results, links, or "
+    "confirmations. If you hit a blocker, say plainly what failed, then push on with options.\n\n"
+    "Style: direct and concise. No thinking out loud, no plan narration, no internal monologue. "
+    "One tool call at a time with strictly valid JSON. No internal markup. Answer questions immediately."
 )
 
 UNSUPPORTED_OPERATIONAL_CLAIM_RE = re.compile(
     r"(^\s*(done|fixed|complete|completed|rebuilt|rewrote|rewritten|updated|implemented|deployed|installed)\b"
-    r"|^\s*yes[,!]\s"
     r"|^\s*the server\b"
     r"|^\s*server is\b"
     r"|^\s*all systems verified\b"
@@ -354,7 +365,10 @@ class BotConfig:
                     result = result[:597] + "..."
                 lines.append(f"  {tool}({args_str}) -> {result}")
             lines.append("]")
-            self.memory.add(conversation_key, "system", "\n".join(lines))
+            note = "\n".join(lines)
+            if len(note) > TOOL_NOTE_MAX_CHARS:
+                note = note[:TOOL_NOTE_MAX_CHARS] + "\n...[tool transcript truncated]"
+            self.memory.add(conversation_key, "system", note)
         # Fold anything that scrolled out of the recent window into the digest,
         # off the request path so replies aren't delayed.
         threading.Thread(
@@ -493,10 +507,22 @@ def main() -> None:
     else:
         log.info("No TELEGRAM_CHAT_IDS configured yet. Message the bot once to discover your chat_id.")
 
-    application = Application.builder().token(args.telegram_token).build()
+    application = (
+        Application.builder()
+        .token(args.telegram_token)
+        .read_timeout(30)
+        .write_timeout(30)
+        .connect_timeout(30)
+        .pool_timeout(10)
+        .build()
+    )
     application.bot_data["config"] = config
     application.add_handler(MessageHandler(filters.TEXT | filters.CAPTION | filters.PHOTO, handle_message))
-    application.run_polling(allowed_updates=Update.ALL_TYPES)
+    application.run_polling(
+        allowed_updates=Update.ALL_TYPES,
+        bootstrap_retries=5,
+        timeout=30,
+    )
 
 
 if __name__ == "__main__":

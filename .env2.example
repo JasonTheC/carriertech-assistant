@@ -1,0 +1,15 @@
+# Second Telegram bot config - copy this to .env2 and fill in your values
+# Rename this file to .env2 in the carriertech-assistant directory
+
+# Get this from @BotFather on Telegram
+TELEGRAM2_BOT_TOKEN=YOUR_SECOND_BOT_TOKEN_HERE
+
+# Comma-separated list of allowed Telegram chat IDs
+# Leave empty to auto-discover (message the bot first, it will tell you your ID)
+TELEGRAM2_CHAT_IDS=
+
+# Context guards: how many recent messages are sent verbatim, and the per-message
+# char cap for assistant replies in history. Keeps long chats inside the model's
+# context window (older messages still live in the digest + FTS recall).
+TELEGRAM_RECENT_WINDOW=4
+TELEGRAM_MAX_ASSISTANT_HISTORY_CHARS=4000

@@ -1,0 +1,104 @@
+{
+  "Investor pitches": {
+    "chosen_style": "Minimalist",
+    "philosophy": "Maximum impact through radical simplicity. 'Less is more.'",
+    "vibe": "Focused, elegant, clear",
+    "key_characteristics": [
+      "Ample White Space: Creates visual balance, separates ideas, draws the eye to key content",
+      "Concise Text: 'One idea per slide' - ruthlessly edited to essential keywords or short phrases"
+    ],
+    "fonts": "Clean sans-serif (Helvetica, Arial, Calibri)",
+    "layout": "Simple, structured, grid-based",
+    "all_use_cases": [
+      "Investor pitches",
+      "Tech demos",
+      "Executive briefings",
+      "Scientific lectures",
+      "Product demonstrations"
+    ]
+  },
+  "Board meetings": {
+    "chosen_style": "Corporate",
+    "philosophy": "Every presentation is a direct extension of the company's brand identity.",
+    "vibe": "Professional, trustworthy, authoritative",
+    "key_characteristics": [
+      "Unyielding Brand Alignment: Strict adherence to brand guide (colors, typography, logo)",
+      "Structured and Templated Layouts: Grid systems and master templates for consistency"
+    ],
+    "fonts": "Company's official fonts, minimum 24pt for body text",
+    "layout": "Master slides with locked recurring elements (logos, page numbers, footers)",
+    "all_use_cases": [
+      "Board meetings",
+      "Sales decks",
+      "Financial reports",
+      "Client proposals",
+      "Internal training"
+    ]
+  },
+  "Marketing campaigns": {
+    "chosen_style": "Modern",
+    "philosophy": "Capturing attention with dynamic, engaging, and aesthetically current visuals.",
+    "vibe": "Innovative, energetic, engaging",
+    "key_characteristics": [
+      "Big, Bold Typography: Large, bold sans-serif fonts for headlines as primary graphic element",
+      "Vibrant Gradients and Colors: Smooth color transitions, bright bold color schemes"
+    ],
+    "fonts": "Bold attention-grabbing for headlines + clean sans-serif for body",
+    "layout": "Asymmetrical layouts for energy and movement",
+    "all_use_cases": [
+      "Marketing campaigns",
+      "Product launches",
+      "Tech conference keynotes"
+    ]
+  },
+  "Agency pitches": {
+    "chosen_style": "Creative",
+    "philosophy": "Emotional connection, memorability, and unique aesthetic expression.",
+    "vibe": "Evocative, memorable, unique",
+    "key_characteristics": [
+      "Illustrated: Custom illustrations for personality and visual charm",
+      "Hand-Drawn: Personal, authentic, 'hand-made' feel"
+    ],
+    "fonts": "Must align with sub-style mood (serif for vintage, sans-serif for illustrated)",
+    "layout": "Organic, varied, asymmetrical",
+    "all_use_cases": [
+      "Agency pitches",
+      "Artist portfolios",
+      "Lifestyle/fashion/beauty brands"
+    ]
+  },
+  "Classroom lessons": {
+    "chosen_style": "Playful_Educational",
+    "philosophy": "People learn better when having fun - applied gamification.",
+    "vibe": "Stimulating, friendly, interactive",
+    "key_characteristics": [
+      "Bright and Friendly Aesthetics: Vibrant/pastel colors, bold geometric shapes, fun icons",
+      "Whimsical Visuals: Playful illustrations, cartoonish doodles, cute characters"
+    ],
+    "fonts": "Fun display font for headings + clean sans-serif for body",
+    "layout": "Visual themes like digital notebook or paper cut style",
+    "all_use_cases": [
+      "Classroom lessons",
+      "Training workshops",
+      "Onboarding",
+      "Student projects"
+    ]
+  },
+  "Keynote speeches": {
+    "chosen_style": "Visual_Storyteller",
+    "philosophy": "Structuring entire presentation as a compelling and persuasive narrative.",
+    "vibe": "Compelling, emotional, inspiring",
+    "key_characteristics": [
+      "Clear Narrative Arc: Beginning (problem), middle (journey), end (resolution)",
+      "Audience as the Hero: Presenter/product is the mentor/guide"
+    ],
+    "fonts": "Narrative-appropriate (varies by story tone)",
+    "layout": "Hero's Journey or Nancy Duarte's Sparkline framework",
+    "all_use_cases": [
+      "Keynote speeches",
+      "Investor pitches",
+      "Sales presentations",
+      "Persuasive pitches"
+    ]
+  }
+}

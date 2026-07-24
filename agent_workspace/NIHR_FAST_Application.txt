@@ -1,0 +1,211 @@
+NIHR i4i FAST Application 2026/387
+Evaluating the Integration of a Guided 3D Ultrasound Imaging System in Community Settings
+CarrierTech • Lead Applicant: Mr Jason Carrier • April 2026
+1. Plain English Summary
+
+
+Diagnostic ultrasound is one of the most commonly requested investigations in NHS primary care, yet access is severely constrained by a shortage of trained sonographers [1]. Patients referred for kidney, bladder, prostate, or pelvic ultrasound routinely wait six to twelve weeks for an appointment [1]. For elderly patients, those with limited mobility, or those in deprived communities, this wait is compounded by the burden of travelling to a hospital or surgery setting. Diagnostic access correlates inversely with deprivation [2]. Consequently, conditions that are readily treatable when caught early such as prostate cancer are diagnosed late in the population least able to absorb it.
+
+To address this issue, CarrierTech has built CUS (Computed Ultrasound), a portable handheld imaging system that any trained healthcare assistant can use, at any point of care, without specialist skills. 
+This mobile solution guides the operator through a scan in real time using on-screen prompts, automatically checks that adequate images have been captured, and reconstructs a full three-dimensional anatomical volume in under three minutes, to be assessed remotely in standard NHS-compatible format for remote review. It enables non-specialist healthcare workers to perform diagnostic-quality 3D ultrasound scans in community settings with no added infrastructure, only a hand held package.
+
+Three clinical modules are commercially available: Prostate, KUB (Kidney, Ureter, Bladder), and Trans-abdominal Pelvic, precisely the pathways where NHS urology and gynaecology backlogs are most acute.
+
+An independent clinical evaluation in a community clinic involving 88 patients demonstrated high concordance with conventional hospital ultrasound. We now aim to evaluate its integration into community workflows. This study will answer a single focused question: 
+
+Can CUS be successfully embedded into a community clinic setting, in the hands of non-specialist staff, in a manner that integrates into the workflow, and is accepted by both clinicians and patients as part of a community-first diagnostic pathway?
+
+Our primary aim is to evaluate whether CUS can be operationally integrated into a community urology pathway, assessing workflow feasibility, staff and patient acceptability, and time-to-result compared to traditional pathways. As a secondary aim, we will assess whether pilot concordance holds in this community environment. Patients attending a community urology clinic who are already being referred for ultrasound will be offered same-day CUS scan alongside their standard care. This design generates integration evidence and clinical validation simultaneously, with minimal disruption to the existing care pathway. Our study design will be informed by patient and healthcare professional consultation, an approach that has shaped both the technology and its community deployment model from inception. 
+
+Findings will be published open-access and a summary of the results will be shared directly with Greater Manchester ICS and community provider networks to support commissioning decisions, and made publicly available to ensure accessibility beyond academic audience.
+
+The implications of this project for the NHS are significant. Same-day diagnostic imaging becomes possible anywhere a healthcare assistant can go, removing the waiting list, the hospital journey, and the specialist dependency that currently prevent so many patients from having early diagnosis, or being assessed at all.
+
+
+
+
+
+
+
+What to include in a plain English summary?
+These principles can be applied when producing public summaries in any language.
+Background to the research, including:
+what problem does your research address, and what impact does this problem have on members of the public, services and society?
+Aim of the research, including:
+what question will your research answer?
+what are your key aims and objectives?
+Describe your research plan, including:
+how you are going to answer your research question
+what design and methods have you chosen, and why?
+Working with diverse people and communities with relevant lived experience and needs:
+how has your proposal been shaped by these groups?
+how will your research be shaped and influenced by these groups?
+Knowledge mobilisation
+explain your plan for knowledge mobilisation
+
+
+
+
+
+PROJECT PLAN ; 500 words max per question, 4 page total max, Arial 12pt.
+
+Question 1: Please describe your innovation and the health problem being addressed, ensuring you describe how your innovation aligns with the scope of this FAST funding opportunity.
+
+Ultrasound is essential to the early detection of urological and gynaecological conditions, yet the NHS faces a structural crisis in delivering it. A chronic shortage of trained sonographers means patients wait in average six to twelve weeks after referral for hospital based scan [1]. Patients in deprived communities, rural areas, and those with limited mobility face compounded barriers of travel burden and lack of local imaging infrastructure. Diagnostic access correlates inversely with deprivation [2]. Consequently, conditions that are readily treatable when caught early such as prostate cancer are diagnosed late in the population least able to absorb it. This is secondary prevention failure: the tools to identify high-risk states early exist, but cannot reach the population who need them the most.
+This is why we developed CUS (Computed Ultrasound), a handheld imaging system operable by any trained healthcare assistant at any point of care, without specialist skills or fixed infrastructure. It guides the operator through acquisition in real time, verifies image completeness, and reconstructs a full anatomical volume in under three minutes, output in standard NIfTI/DICOM format for remote radiology review via existing PACS infrastructure. Three modules are commercially available: Prostate, KUB, and TA Pelvic, pathways where NHS urology and gynaecology backlogs are most acute.
+CUS directly supports the DHSC prevention agenda by enabling secondary prevention at the primary point of care: risk stratification through timely diagnostic imaging before disease progression, delivered in community settings where access to ultrasound has historically been the barrier to early diagnosis rather than clinical will or patient need.
+This project targets reach: the diagnostic access gap maps onto deprivation, ethnicity, and age. CUS is deployable without a radiologist or sonographer on-site, without infrastructure, in GP surgeries, mobile units, and community clinics, bringing imaging to where underserved populations already are. Beginning the study in a community urology clinic in Greater Manchester, we actively pursue partnerships in higher-deprivation areas, isolated areas, and mobile outreach settings. Our initial study site would generate feasibility and concordance data; the explicit downstream purpose is to equip ICS commissioners and community providers in underserved areas with the evidence needed to adopt CUS where the diagnostic gap is widest.
+CUS currently sits at TRL 5-6 in a community setting. CUS is commercially available, and an independent clinical evaluation of 88 patients demonstrated high concordance with conventional hospital ultrasound across Prostate, KUB, and Pelvic pathway, in a community clinic environment. 
+CUS was imagined through direct patient consultations during the clinical practice of one of its founders, where the barriers to ultrasound were identified firsthand and shaped the core design principles of non-specialist operations and point-of-care deployment. A formal patient and practitioners advisory group will be established in Month 1 to refine workflow design, community site selection, and communication materials, ensuring the pathway is trusted and accessible to the population it is designed to serve.
+
+
+Question 2: Please state the single question to be addressed by this application, and describe the project plan and activities that will be conducted to answer this.
+
+The study aim the answer the question : can CUS be successfully embedded into a community clinic setting, in the hands of non-specialist staff, in a manner that integrates into the workflow, and is accepted by both clinicians and patients as part of a community-first diagnostic pathway?
+
+CUS demonstrated diagnostic concordance with conventional ultrasound in an 88-patient evaluation. What remains untested is whether it can be operationally integrated into a real community workflow: whether it integrates in the practitioners workflow, whether patients accept the pathway, and whether the output informs decisions without secondary care referral. Without this evidence, adoption cannot be justified by NHS commissioning frameworks.
+The innovation allows timely diagnosis in the community for the community user. Non-specialist staff become autonomous operators within the clinic workflow. CUS outputs standard NIfTI/DICOM formats, enabling direct upload to PACS for remote radiologist review. The scan enters the patient’s NHS record identically to a hospital, or community ultrasound, requiring no new software or parallel system. Structured usability and satisfaction data will confirm this integration works in practice.
+The FAST expected outcome is primarily Operational Integration, establishing that CUS functions within the physical and administrative realities of a community clinic without prohibitive burden. It secondarily targets Pathway Integration, by measuring the proportion of referrals where the community CUS finding is sufficient to inform management without onward imaging referral.
+The primary site of the study is a community urology clinic in Greater Manchester (GM ICS), who projected an output of 30 CUS scans per month per consultant. CarrierTech has an existing commercial relationship with this site. Men already attending for urological assessment and being referred for ultrasound will be offered a same-day CUS scan alongside standard care, generating integration evidence with minimal pathway disruption.
+
+WP1 (M1–2): Ethics/HRA submission (targeted pre-award), site agreements, equipment procurement.
+WP2 (M2–4): HCA training (led by Jason Carrier, qualified sonographer), competency sign-off, pilot scans, PACS integration.
+WP3 (M3–9): Patient scanning, operator usability and workflow integration data (semi-structured interviews and objective metrics), patient satisfaction data, operational metrics, paired concordance data, blinded radiological review of subset.
+WP4 (M6–12): Statistical analysis, open-access publication, ICS implementation guide.
+WP5 (throughout): Knowledge mobilisation framework, co-produced materials, and patient and practitioner advisory group.
+Risks and mitigation
+
+
+
+Question 3: What are the next steps following the completion of the project and how will this funding get you closer to this goal?
+
+Explicitly address the commissioning pathway. How will this project provide the evidence needed for an Integrated Care System (ICS) to adopt the innovation long-term?
+Explain how answering the "single question" makes the innovation more attractive for follow-on NIHR support or private investment
+Detail the realistic next steps for clinical adoption once the project is complete
+In the event the hypothesis is disproved, describe how the findings will inform future iterations of the technology or the community care model
+The primary output of this study is to generate the operational, workflow integration, and clinical data needed to support CUS in ICS-level commissioning decisions. Greater Manchester ICS, in particular, has published strategic priorities around shifting diagnostics into community settings [3]. On completion, we will produce a formal commissioner briefing summarising study output, to position CUS for direct use in NHS procurement evaluation. 
+Answering the integration question transforms CUS’s commercial and funding position. Currently, the absence of community integration data is the primary barrier cited by institutional investors. Positive integration findings would: (i) provide the evidence base for a larger multi-site pilot; (ii) substantiate the commercial case for NIHR, NHS HealthTech funding and private investment by demonstrating real-world deployability, not just technical performance; and (iii) generate a replicable training and workflow protocol that reduces the cost and friction of rollout at scale. The per-scan licensing model means that every additional community site adopted could represent recurring NHS revenue, a sustainability argument directly relevant to ICS budget holders.
+The next-steps for clinical adoption would be:
+Month 1-3 post project : if necessary finish peer-reviewed publication and share findings with GM ICS and community care networks.
+Month 3-6 : initiate procurement conversations with GM ICS and at least two additional ICS partners, leveraging the commissioner briefing. 
+Month 6-12 : deploy CUS into five to ten additional community sites under commercial agreement, using the validated training protocol from this study. Parallel submission of a larger NIHR evaluation application targeting higher-depravation and rural sites, with this project’s data as the preliminary evidence base.
+Negative or inconclusive findings would constitute equally valuable evidence. If workflow integration proves unadvantageous in the current form, the findings would directly specify the product development priorities needed before a further integration study. If patient acceptability is low, qualitative data from the patient advisory group and semi-structured staff interviews would identify the specific barriers informing redesign of the community engagement model. Critically, the partner site already engaged would provide infrastructure within which refined iterations could be rapidly tested, shortening the cycle between evidence generation and redeployment. In either case, findings would be published and shared with the NIHR. 
+
+
+
+
+
+
+Sentence I enjoy that I might do something about but I too tired to do anything now / its better to take care of it when more text exists : 
+An independent clinical evaluation involving 88 patients has demonstrated high concordance with conventional hospital ultrasound, providing the proof of concept that justifies this next stage of evaluation.
+This study is the critical evidence step needed to move CUS from a validated technology to a commissioned NHS service.
+Greater Manchester ICS has published strategic priorities around reducing diagnostic waiting times and shifting care into community settings — objectives directly served by the CUS community-first model. This study is designed to generate the real-world evidence required to support ICS-level commissioning decisions.
+Talking to Matty Lieu (Urology manchester guy) that CUS is great for intravesical prostatic protursion, you can see it clearly finding out why their not voiding completely etc
+
+
+REFERENCES (max 1 page)
+
+
+BUDGET
+
+JUSTIFICATION OF THE COSTS
+
+
+
+
+GANTT CHART (in flexible upload)
+schedule for the completion of work, including the timing of key milestones and deliverables
+
+
+
+No other uploads are permitted. Any images, graphs or any type of graphics may be added within the project plan
+
+Assessment criteria
+Eligible i4i FAST applications will be assessed against the following criteria: 
+Potential to address an unmet patient need.
+Evidence to support the proposed question and project activities.
+Strength and feasibility of the project.
+Potential impact of outputs and the likelihood of future success and/or investment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+2. Primary Research Question
+Can Healthcare Assistants trained in AI-guided Computed Ultrasound (CUS) deliver a usable, acceptable, and clinically useful community-based 3D ultrasound service across KUB, prostate, and pelvic referral pathways — as assessed by operator experience, patient satisfaction, workflow feasibility, and independent clinical review?
+Secondary Outcomes
+Technical adequacy: Rate of technically adequate scans produced by HCA operators following structured training
+Operator experience: Operator confidence and experience scores pre- and post-training, assessed via validated questionnaire
+Patient satisfaction: Patient satisfaction with community-based scanning pathway versus anticipated hospital attendance
+Operational feasibility: Scan time, equipment reliability, and workflow integration within community clinic settings
+Clinical utility: Proportion of GP referrals where community CUS finding is sufficient to inform clinical management without secondary care referral
+Diagnostic concordance: Agreement between CUS-generated findings and paired hospital-based conventional ultrasound, with blinded independent radiological review of a subset
+3. Ethics and Regulatory Status
+Regulatory Classification
+CUS is classified as non-medical device software under UK Medical Devices Regulations 2002. An MHRA letter confirming this classification and market readiness is provided as a supporting document. No MHRA device registration is required prior to deployment, enabling immediate use in the study setting without regulatory delay.
+Ethics Approval Plan
+This study involves the recruitment of NHS patients and collection of clinical imaging data, and will therefore require HRA and NHS REC approval prior to commencement of patient-facing activities. The following timeline is proposed:
+
+Months 1–2 of the project (August–September 2026) will be used for HCA recruitment and training, equipment procurement, site preparation, and ethics submission, with no patient-facing activities during this period. This phased start is built into the project plan and does not affect overall deliverability within the 12-month window.
+The Research Lead, Jade Dougoud, will lead preparation and submission of the ethics application and manage the governance framework throughout the study. Participant consent, data handling, and confidentiality procedures will be designed in compliance with the NHS Research Governance Framework and UK GDPR requirements.
+4. Clinical Site Engagement
+CarrierTech has established active preliminary engagement with an NHS urology department in Greater Manchester, which falls within the Greater Manchester Integrated Care System (GM ICS). Discussions have been conducted with the department’s management team regarding the CUS platform and its potential application within community diagnostic pathways. These conversations have progressed to the stage of advanced talks with stakeholders and  Matron Nurse about deployment.
+This engagement provides a credible route to site confirmation. Formal site agreements and Research Governance approvals will be progressed in parallel with ethics submission, with site confirmation targeted for Month 1 of the project. The department’s existing patient population and referral volumes across KUB, prostate, and pelvic pathways are directly aligned with the three CUS clinical modules available for deployment.
+Greater Manchester ICS has published strategic priorities around reducing diagnostic waiting times and shifting care into community settings, objectives directly served by the CUS community-first model. This study is designed to generate the real-world usability, acceptability, and operational feasibility data required to support ICS-level commissioning decisions.
+Additional community sites (GP surgeries, community pharmacies, or Neighbourhood Health Hubs within GM) will be identified for patient scanning during Months 1–2, facilitated through the clinical partner relationship.
+5. Evidence Base and Proof of Concept
+CUS has undergone an initial clinical evaluation involving 88 patients, demonstrating high concordance with conventional hospital-based ultrasound. This evaluation involved both internal clinical review and external clinical assessment, and provides the foundational proof of concept supporting this application. The full clinical evaluation report is provided as a supporting document.
+Key findings from the 88-patient evaluation:
+High concordance with conventional ultrasound across KUB, prostate, and pelvic scan types
+No clinically significant missed pathology identified
+Scan quality assessed as diagnostically adequate by reviewing clinician
+System usability rated positively by operators across training levels
+This level of clinical evidence, combined with the MHRA regulatory confirmation, positions CUS at TRL 5–6: a proven technology in controlled settings, ready for real-world community usability and integration evaluation, precisely the stage i4i FAST is designed to support. The evidence gap this project addresses is not whether CUS produces adequate images, but whether the workflow is acceptable to patients, and operationally useful within a community diagnostic pathway.
+6. Risk Register and Mitigation
+
+7. Next Steps and Route to Impact
+This feasibility study is positioned as the pivotal evidence step between a validated technology (TRL 5) and NHS commissioning (TRL 8–9). Successful completion will generate:
+A peer-reviewed publication demonstrating the usability, acceptability, and clinical utility of HCA-led CUS in community settings
+A validated training protocol for community-based AI-guided scanning, replicable across NHS settings
+Operational data sufficient to support a business case for ICS-level commissioning
+A foundation for a larger multi-site NIHR evaluation or NHS HealthTech funding application
+An implementation guide co-produced with patients and practitioners to support adoption by commissioners and primary care leads
+The technology’s MHRA regulatory status, existing commercial modules, and NHS-compatible output formats mean that the pathway from study completion to NHS procurement is shorter than typical device development programmes. CarrierTech’s commercial model targets per-scan licensing, aligning financial sustainability with NHS adoption at scale.
+In the event that the study identifies significant barriers to usability or clinical usefulness, the findings will directly inform iterative design of the CUS interface, training protocol, and community care model. The mixed-methods design ensures that even negative results produce actionable data for technology refinement and future resubmission.
+
+Budget Justification
+
+1. Staff Costs
+Lead Applicant (Jason Carrier, 40% FTE, £20,000): As the primary developer, qualified sonographer, and clinical lead, Mr Carrier’s time is dedicated to the technical deployment, training the community-based Healthcare Assistants (HCAs), and providing the clinical reporting for all scans performed during the study. This “dual-hat” role ensures high technical-clinical cohesion and reduces project management overhead.
+Research Lead (Jade Dougoud, 40% FTE, £20,000): Ms Dougoud provides the necessary academic oversight ; she will lead the study design, manage the ethical and governance framework, oversee the usability and satisfaction data collection, and lead the statistical analysis of the CUS platform’s operational performance and clinical utility.
+Other Staff (Clinical Partners & Audit, £19,400): HCAs/Nurses: Budget is allocated to recharge the host community site for the time spent by two HCAs on patient recruitment and scanning (estimated 1 day/week combined). Consultant Radiologist: An independent Radiologist will be contracted to perform a blinded audit of a subset of HCA-captured scans, providing the reference standard to validate the safety and quality of the HCA-led, AI-guided model. Statistician: A freelance statistician is costed for 4 days to ensure the final data analysis is robust and unbiased for peer-reviewed publication.
+2. Equipment & Consumables
+Equipment (£8,000): This covers the purchase of two hardware sets sourced outside of CarrierTech, necessary for CUS 3D ultrasound. Each hardware set includes an ultrasound probe and a high-specification tablet required to run the CUS AI-guidance interface at the community test sites. These are project-specific requirements to enable decentralised scanning.
+Consumables (£1,000): Includes but is not limited to clinical ultrasound gel, probe sanitisation supplies, PPE for the community setting, their transfer to the study site, and printing costs for patient information packs and consent forms.
+3. Working with People and Communities (PPI)
+PPI (£2,500): We have allocated funds for a Patient Advisory Group (PAG). This covers honorariums and time for patients to attend online workshops. Their input will be critical in refining the AI-guidance user interface and ensuring that the community-first diagnostic pathway is acceptable and accessible to the public.
+4. Research Inclusion & Knowledge Mobilisation
+Research Inclusion (£400): To address health inequalities in the community setting, we have budgeted for the professional translation of consent forms and patient leaflets into the three most common non-English languages spoken at the test site, and for the creation a web interface with consent forms,. 
+Knowledge Mobilisation (£3,100): Includes £2,000 for mandatory Open Access publishing fees and £1,100 for the team to present the study’s findings at a key UK clinical conference (e.g. BMUS), ensuring the impact is shared with the wider NHS. Funds also cover production of a short-form implementation guide for ICS commissioners.
+5. Training, Development & Travel
+Training (£2,000): Covers the Lead Applicant training of the HCAs in AI-guided scanning protocols.
+Travel (£2,500): Necessary for the Lead Applicant’s frequent site visits to the community clinic for training, technical support, and clinical quality assurance.
+6. Direct & Indirect Costs
+Other Direct Costs (£4,000): Budgeted for specialised technical integration support to ensure that CUS 3D volume outputs (NIfTI format and DICOMs) can be integrated or viewed effectively within standard primary care records (e.g. DICOM viewer, EMIS).
+Indirect Costs (£8,000): These represent the standard overhead for CarrierTech as an SME. This covers essential institutional support, including any potential additional office/lab space needed for the study, hosting for the study data, and administrative/HR support required to deliver a grant of this scale.
+References
+
+https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/01/DWTA-November-2024-Report.pdf
+https://www.journalslibrary.nihr.ac.uk/hsdr/published-articles/GJBB0820
+https://gmintegratedcare.org.uk/wp-content/uploads/2023/04/gm-icp-strategy-190423.pdf
+
+NIHR i4i FAST 2026/387 — CarrierTech — Supporting Narrative — April 2026

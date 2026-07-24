@@ -1,0 +1,49 @@
+# Environment files with secrets
+.env
+.env2
+.env.*.local
+
+# Credential files
+*.keys.json
+client_secret_*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log
+.brave-mcp.log
+.fetch-mcp.log
+.google-drive-mcp.log
+.google-drive-mcp-proxy.log
+.gdrive-summary.log
+.python-exec-mcp.log
+.google-mcp.log
+.rag-mcp.log
+.carriertech-agent.log
+.discord-agent-bot.log
+.telegram-agent-bot.log
+.telegram-agent-bot2.log
+
+# OAuth tokens and the LLM transcript (contain live credentials — never commit)
+.google-oauth-token.json
+.google-oauth-token*.json
+.carriertech-llm-transcript.jsonl
+*.jsonl
+
+# SQLite memory databases (incl. WAL/SHM sidecars)
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Runtime state / caches
+.cache/
+
+# History (legacy, may already be migrated)
+.telegram-agent-history.json
+
+# Vendored
+.venv/
+agent_workspace/node_modules/
